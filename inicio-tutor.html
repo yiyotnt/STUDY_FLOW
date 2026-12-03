@@ -8,21 +8,21 @@
   <div class="barra"><a href="index.html"><img class="logo" src="assets/img/logo.png" alt="StudyFlow"></a><label class="buscar"><span aria-hidden="true">⌕</span><input id="buscar" type="search" aria-label="Buscar en el panel" placeholder="Buscar estudiantes, tareas o recursos…"></label><div class="cuenta"><button class="boton-notificaciones" type="button" id="abrir-notificaciones" aria-label="Notificaciones" aria-haspopup="dialog" aria-controls="notificaciones">
   <span class="campana" aria-hidden="true"></span>
 </button><a href="login.html?perfil=tutor" title="Volver al inicio de sesión"><b id="avatar-tutor">T</b> Tutor</a></div></div>
-  <nav class="menu-panel" aria-label="Menú del panel">
-    <button type="button" data-vista="Inicio" aria-current="page">Inicio</button>
-    <button type="button" data-vista="Mis estudiantes" >Mis estudiantes</button>
-    <button type="button" data-vista="Tutorías" >Tutorías</button>
-    <button type="button" data-vista="Recursos" >Recursos</button>
-    <button type="button" data-vista="Reportes" >Reportes</button>
-    <button type="button" data-vista="Mensajes" >Mensajes</button>
-    <button type="button" data-vista="Ayuda / Tutorial" >Ayuda / Tutorial</button>
-    <button type="button" id="editar-perfil-tutor" aria-haspopup="dialog" aria-controls="perfil-tutor">Editar perfil</button>
-  </nav>
 </header>
 <div class="estructura">
-<main class="panel-inicio"><h1 id="saludo-tutor">Hola, tutor</h1><p>Revisa qué estudiantes requieren atención y consulta tus próximas tutorías.</p>
-  <p id="descripcion-tutor" hidden></p>
-  <section class="card resumen"><div><h2>Resumen de seguimiento</h2><p>6 estudiantes asignados · 2 con riesgo alto · 2 con riesgo medio</p></div><button type="button" data-vista="Mis estudiantes">Ver mis estudiantes</button></section>
+  <nav class="menu-panel" aria-label="Menú del panel">
+    <button type="button" data-vista="Inicio" aria-current="page"><img class="sf-panel-icono" src="assets/img/icons/target.png" alt=""><span>Inicio</span></button>
+    <button type="button" data-vista="Mis estudiantes" ><img class="sf-panel-icono" src="assets/img/icons/team.png" alt=""><span>Mis estudiantes</span></button>
+    <button type="button" data-vista="Tutorías" ><img class="sf-panel-icono" src="assets/img/icons/agenda.png" alt=""><span>Tutorías</span></button>
+    <button type="button" data-vista="Recursos" ><img class="sf-panel-icono" src="assets/img/icons/file.png" alt=""><span>Recursos</span></button>
+    <button type="button" data-vista="Reportes" ><img class="sf-panel-icono" src="assets/img/icons/chart.png" alt=""><span>Reportes</span></button>
+    <button type="button" data-vista="Mensajes" ><img class="sf-panel-icono" src="assets/img/icons/social.png" alt=""><span>Mensajes</span></button>
+    <button type="button" data-vista="Ayuda / Tutorial" ><img class="sf-panel-icono" src="assets/img/icons/support.png" alt=""><span>Ayuda / Tutorial</span></button>
+    <button type="button" id="editar-perfil-tutor" aria-haspopup="dialog" aria-controls="perfil-tutor"><img class="sf-panel-icono" src="assets/img/icons/user.png" alt=""><span>Editar perfil</span></button>
+  </nav>
+<main class="panel-inicio"><section class="sf-tutor-portada"><h1 id="saludo-tutor">¡Hola, <span>tutor!</span></h1><p>Revisa el avance de tus estudiantes y prepara tus próximas tutorías.</p>
+  <p id="descripcion-tutor" hidden></p></section>
+  <div class="sf-indicadores" aria-label="Resumen de seguimiento"><button type="button" class="sf-indicador" data-vista="Mis estudiantes"><img class="sf-panel-icono" src="assets/img/icons/team.png" alt=""><span><strong>6</strong>Estudiantes asignados</span></button><button type="button" class="sf-indicador" data-vista="Tutorías"><img class="sf-panel-icono" src="assets/img/icons/calendar.png" alt=""><span><strong>2</strong>Tutorías de ejemplo</span></button><button type="button" class="sf-indicador" data-vista="Riesgo alto"><img class="sf-panel-icono" src="assets/img/icons/target.png" alt=""><span><strong>2</strong>Estudiantes en riesgo alto</span></button><button type="button" class="sf-indicador" data-vista="Reportes"><img class="sf-panel-icono" src="assets/img/icons/chart.png" alt=""><span><strong>2</strong>Estudiantes en riesgo medio</span></button></div>
   <div class="columns tutor">
   <section class="card"><h2>Estudiantes en riesgo</h2><p>Estudiantes asignados con riesgo alto.</p><article class="fila riesgo" data-busqueda><div><strong>Valeria Torres</strong><p>42 % de progreso · 3 actividades vencidas</p></div><span>Riesgo alto</span></article><article class="fila riesgo" data-busqueda><div><strong>Diego Salazar</strong><p>54 % de progreso · 3 de 5 días de constancia</p></div><span>Riesgo alto</span></article><button type="button" data-vista="Riesgo alto">Ver lista de riesgo alto</button></section>
   <section class="card"><h2>Próximas tutorías</h2><p>Sesiones confirmadas · Horario de Lima</p><article class="fila " data-busqueda><div><strong>Mateo Vega</strong><p>Vie 6 nov · 15:00–15:30</p></div><span>06</span></article><article class="fila " data-busqueda><div><strong>Camila Mendoza</strong><p>Jue 12 nov · 11:00–11:45</p></div><span>12</span></article><button type="button" data-vista="Tutorías">Abrir agenda semanal</button></section></div><p id="resultado" role="status"></p></main></div>
@@ -146,7 +146,7 @@
 <script>
   try {
     const nombre = sessionStorage.getItem("studyflow:saludo:tutor");
-    if (nombre) document.querySelector("#saludo-tutor").textContent = "Hola, " + nombre;
+    if (nombre) document.querySelector("#saludo-tutor span").textContent = nombre + "!";
   } catch {
     // Se conserva el saludo genérico.
   }

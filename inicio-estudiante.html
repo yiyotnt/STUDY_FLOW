@@ -11,23 +11,32 @@
   <span class="campana" aria-hidden="true"></span>
 </button>
 <a href="login.html?perfil=estudiante" title="Volver al inicio de sesión"><b>E</b> Estudiante</a></div></div>
-  <nav class="menu-panel" aria-label="Menú del panel">
-    <button type="button" data-vista="Inicio" aria-current="page">Inicio</button>
-    <button type="button" data-vista="Mis cursos" >Mis cursos</button>
-    <button type="button" data-vista="Tareas" >Tareas</button>
-    <button type="button" data-vista="Calendarios" >Calendarios</button>
-    <button type="button" data-vista="Progresos" >Progresos</button>
-    <button type="button" data-sprint="recursos" aria-haspopup="dialog">Recursos</button>
-    <button type="button" id="abrir-vinculacion" aria-haspopup="dialog" aria-controls="vincular-tutor">Tutoría</button>
-    <button type="button" data-sprint="mensajes" aria-haspopup="dialog">Mensajes</button>
-    <button type="button" data-sprint="tutorial" aria-haspopup="dialog">Ayuda / Tutorial</button>
-    <button type="button" data-sprint="silencio" aria-haspopup="dialog">Configuración</button>
-  </nav>
 </header>
 <div class="estructura">
-<main class="panel-inicio"><div class="resumen"><div><small>HOY</small><h1>Organiza tu día</h1><p>Esto es lo que tienes previsto en tu agenda de ejemplo.</p></div><div><button type="button" data-vista="Personalizar panel">Personalizar panel</button> <button type="button" data-vista="Calendarios">Ver mi semana</button></div></div>
-  <div class="columns"><section class="card"><h2>Próximos compromisos</h2><article class="fila " data-busqueda><div><strong>Práctica de derivadas</strong><p>Cálculo I · Entrega a las 18:00</p></div><span>Prioridad alta</span></article><article class="fila " data-busqueda><div><strong>Repaso de programación</strong><p>Programación I · Sesión de estudio a las 16:00</p></div><span>45 min</span></article></section>
-  <section class="card"><h2>Resumen de la semana</h2><div class="fila"><div><strong>3 pendientes</strong><p>Revisa qué tareas necesitan atención.</p></div><button type="button" data-vista="Tareas">Abrir</button></div><div class="fila"><div><strong>2 de 3 días de estudio</strong><p>Consulta tu avance semanal.</p></div><button type="button" data-vista="Progresos">Abrir</button></div></section></div>
+  <nav class="menu-panel" aria-label="Menú del panel">
+    <button type="button" data-vista="Inicio" aria-current="page"><img class="sf-panel-icono" src="assets/img/icons/target.png" alt=""><span>Inicio</span></button>
+    <button type="button" data-vista="Mis cursos" ><img class="sf-panel-icono" src="assets/img/icons/course.png" alt=""><span>Mis cursos</span></button>
+    <button type="button" data-vista="Tareas" ><img class="sf-panel-icono" src="assets/img/icons/tasks.png" alt=""><span>Tareas</span></button>
+    <button type="button" data-vista="Calendarios" ><img class="sf-panel-icono" src="assets/img/icons/calendar.png" alt=""><span>Calendarios</span></button>
+    <button type="button" data-vista="Progresos" ><img class="sf-panel-icono" src="assets/img/icons/chart.png" alt=""><span>Progresos</span></button>
+    <button type="button" data-sprint="recursos" aria-haspopup="dialog"><img class="sf-panel-icono" src="assets/img/icons/file.png" alt=""><span>Recursos</span></button>
+    <button type="button" id="abrir-vinculacion" aria-haspopup="dialog" aria-controls="vincular-tutor"><img class="sf-panel-icono" src="assets/img/icons/team.png" alt=""><span>Tutoría</span></button>
+    <button type="button" data-sprint="mensajes" aria-haspopup="dialog"><img class="sf-panel-icono" src="assets/img/icons/social.png" alt=""><span>Mensajes</span></button>
+    <button type="button" data-sprint="tutorial" aria-haspopup="dialog"><img class="sf-panel-icono" src="assets/img/icons/support.png" alt=""><span>Ayuda / Tutorial</span></button>
+    <button type="button" data-sprint="silencio" aria-haspopup="dialog"><img class="sf-panel-icono" src="assets/img/icons/user.png" alt=""><span>Configuración</span></button>
+  </nav>
+<main class="panel-inicio"><div class="resumen"><div><h1>¡Hola, <span>estudiante!</span></h1><p>Organiza tus tareas, sigue tus cursos y alcanza tus metas.</p></div><div><button type="button" data-vista="Personalizar panel">Personalizar panel</button> <button type="button" data-vista="Calendarios">Ver mi semana</button></div></div>
+  <div class="columns"><div class="sf-indicadores" aria-label="Resumen académico"><button type="button" class="sf-indicador" data-vista="Tareas"><img class="sf-panel-icono" src="assets/img/icons/tasks.png" alt=""><span><strong data-indicador="pendientes">3</strong>Actividades pendientes</span></button><button type="button" class="sf-indicador" data-vista="Mis cursos"><img class="sf-panel-icono" src="assets/img/icons/course.png" alt=""><span><strong data-indicador="cursos">3</strong>Cursos con actividades</span></button><button type="button" class="sf-indicador" data-vista="Calendarios"><img class="sf-panel-icono" src="assets/img/icons/calendar.png" alt=""><span><strong data-indicador="proximas">0</strong>Entregas próximas</span></button><button type="button" class="sf-indicador" data-vista="Progresos"><img class="sf-panel-icono" src="assets/img/icons/progress.png" alt=""><span><strong data-indicador="progreso">0%</strong>Actividades completadas</span></button></div><section class="card"><h2>Próximos compromisos</h2><article class="fila " data-busqueda><div><strong>Práctica de derivadas</strong><p>Cálculo I · Entrega a las 18:00</p></div><span>Prioridad alta</span></article><article class="fila " data-busqueda><div><strong>Repaso de programación</strong><p>Programación I · Sesión de estudio a las 16:00</p></div><span>45 min</span></article></section>
+  <section class="card" id="resumen-semanal"><h2>Resumen de la semana</h2><div class="fila"><div><strong>3 pendientes</strong><p>Revisa qué tareas necesitan atención.</p></div><button type="button" data-vista="Tareas">Abrir</button></div><div class="fila"><div><strong>2 de 3 días de estudio</strong><p>Consulta tu avance semanal.</p></div><button type="button" data-vista="Progresos">Abrir</button></div></section>
+      <section class="card sf-accesos">
+        <h2>Recursos recomendados</h2>
+        <div class="sf-accesos-lista">
+          <button type="button" data-sprint="recursos"><strong>Guías de estudio</strong><span>Materiales por curso</span></button>
+          <button type="button" data-sprint="tutorial"><strong>Tutoriales</strong><span>Orientación paso a paso</span></button>
+          <button type="button" data-sprint="acuerdos"><strong>Acuerdos de tutoría</strong><span>Compromisos y detalles</span></button>
+          <button type="button" data-sprint="mensajes"><strong>Mensajes</strong><span>Conversación con tu tutor</span></button>
+        </div>
+      </section></div>
 
 <section id="vista-mis-cursos" class="sf-cursos" hidden>
     <div class="sf-cursos-cabecera">
