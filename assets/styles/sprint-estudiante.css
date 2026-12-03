@@ -53,6 +53,7 @@
 .sf-sprint-pagina { max-width: 1120px; }
 .sf-sprint-pagina h1 { margin-top: 0; }
 .sf-sprint-pagina #sprint-acciones { margin-block: .75rem; }
+.sf-sprint-pagina #sprint-acciones:empty { margin: 0; }
 .sf-sprint-pagina .vinculo-secundario,
 .sf-perfil-editor .vinculo-secundario {
     background: #fff;
