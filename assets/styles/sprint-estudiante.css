@@ -210,3 +210,39 @@
 .sf-recursos-ayuda { padding: .85rem 1rem; border-radius: 10px; background: #eee9ff; }
 .sf-recursos-ayuda p { margin: .25rem 0 .5rem; }
 .sf-biblioteca :focus-visible, .sf-recurso-formulario :focus-visible { outline: 2px solid #604df5; outline-offset: 2px; }
+
+.sf-progreso-card {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: .85rem 1rem;
+    border: 1px solid #e9e5f3;
+    border-radius: 12px;
+    background: #fff;
+}
+.sf-progreso-card h2 { margin: 0 0 .3rem; font-size: 1.05rem; }
+.sf-progreso-card button { margin-top: .5rem; margin-inline-end: .4rem; }
+.sf-barra-meta {
+    display: block;
+    width: 100%;
+    height: .6rem;
+    margin-top: .65rem;
+    accent-color: #604df5;
+}
+.sf-form-meta fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .65rem 1rem;
+    min-width: 0;
+}
+.sf-form-meta legend, .sf-form-meta label[for="meta-objetivo"] { font-weight: 650; }
+.sf-form-meta input[type="radio"] { accent-color: #604df5; }
+.sf-form-meta input[type="number"] {
+    display: block;
+    width: min(100%, 18rem);
+    margin-top: .35rem;
+    padding: .55rem;
+    border: 1px solid #d7cfee;
+    border-radius: 8px;
+    font: inherit;
+}
