@@ -158,3 +158,55 @@
     .sf-mensajes { grid-template-columns: minmax(0, 1fr); }
     .sf-mensajes-chat { min-height: 23rem; grid-template-rows: auto minmax(10rem, 1fr) auto; }
 }
+
+.sf-biblioteca h2, .sf-recurso-formulario h2 { margin: 0 0 .7rem; }
+.sf-biblioteca > label, .sf-recurso-formulario label, .sf-recurso-formulario legend { font-weight: 650; }
+.sf-biblioteca > select { display: block; max-width: 24rem; margin-block: .35rem .65rem; }
+.sf-recurso-fila {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .65rem;
+    width: 100%;
+    padding: .75rem 0;
+    border-top: 1px solid #e9e5f3;
+    overflow-wrap: anywhere;
+}
+.sf-recurso-fila h3 { margin: 0; font-size: 1rem; }
+.sf-recurso-fila p { margin: .2rem 0 0; font-size: .86rem; }
+.sf-recurso-enlace {
+    display: inline-block;
+    padding: .5rem .7rem;
+    border: 1px solid #e9e5f3;
+    border-radius: 6px;
+    color: #4c34cf;
+}
+.sf-recurso-enlace:hover { background: #eee9ff; }
+.sf-recurso-formulario { max-width: 48rem; }
+.sf-recurso-formulario fieldset { margin: .35rem 0; border: 0; padding: 0; }
+.sf-recurso-formulario fieldset label + label { margin-inline-start: .65rem; }
+.sf-recurso-formulario #recurso-campos-archivo,
+.sf-recurso-formulario #recurso-campos-enlace { width: 100%; }
+.sf-recurso-formulario input:not([type="radio"]):not([type="checkbox"]) {
+    display: block;
+    width: 100%;
+    margin-top: .35rem;
+    padding: .55rem .65rem;
+    border: 1px solid #d7cfee;
+    border-radius: 8px;
+    font: inherit;
+}
+.sf-sprint .sf-recurso-formulario input[aria-invalid="true"],
+.sf-sprint .sf-recurso-formulario select[aria-invalid="true"] { border-color: #9b2d24; }
+.sf-recurso-formulario .sf-recurso-error:not(:empty) {
+    margin: 0;
+    padding: .35rem .55rem;
+    border-radius: 5px;
+    background: #fff1eb;
+    color: #892b22;
+}
+.sf-recurso-error:empty, .sf-recursos-estado:empty { display: none; }
+.sf-recursos-ayuda { padding: .85rem 1rem; border-radius: 10px; background: #eee9ff; }
+.sf-recursos-ayuda p { margin: .25rem 0 .5rem; }
+.sf-biblioteca :focus-visible, .sf-recurso-formulario :focus-visible { outline: 2px solid #604df5; outline-offset: 2px; }
