@@ -46,7 +46,7 @@ StudyFlow usa HTML, CSS y JavaScript vanilla. Sirve esta carpeta como sitio est�
 | Tarea | Dónde probarla |
 | --- | --- |
 | S2-T13 | Genera un código en Tutor → Configuración → Código de invitación. Úsalo en Estudiante → Configuración → Vinculación con tutor. Revisa los permisos en Tutor → Mis estudiantes. |
-| S2-T18 | Estudiante → campana de Notificaciones. Muestra compromisos de los siguientes siete días. |
+| S2-T18 | Estudiante → campana de Notificaciones. Abre la sección de avisos y muestra los compromisos de los siguientes siete días. |
 | S2-T21 | Estudiante → Tutoría → Solicitar tutoría. Elige un horario, revisa la solicitud y envíala. |
 | S2-T25 | Estudiante → Tutoría → Ver acuerdos. Abre un compromiso para consultar sus detalles en la misma sección. |
 | S2-T27 | Estudiante → Mensajes. Escribe un mensaje para consultar la respuesta simulada. |
