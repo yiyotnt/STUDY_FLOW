@@ -267,6 +267,7 @@ function abrirPantallaTareas(pantalla) {
         const panel = document.getElementById("sf-detalle-tarea");
 
         panel.hidden = !tarea;
+        panel.dataset.actividad = tarea?.id || "";
 
         if (!tarea) return;
 
@@ -423,6 +424,15 @@ function abrirPantallaTareas(pantalla) {
             mostrarAviso("Actividades ordenadas correctamente.");
         });
 
+    document.addEventListener("studyflow:actividad", evento => {
+        if (!tareas.some(tarea => tarea.id === evento.detail)) return;
+        tareaActual = evento.detail;
+        abrirPantallaTareas("lista");
+        pintarTareas();
+        document.querySelector("#sf-detalle-titulo").focus();
+    });
+
+    window.studyFlowActividades = () => tareas.map(tarea => ({ ...tarea }));
     pintarTareas();
 })();
 
@@ -670,6 +680,7 @@ function abrirPantallaCalendarios() {
         sesiones = [];
     }
 
+    window.studyFlowSesiones = () => sesiones.map(sesion => ({ ...sesion }));
     let sesionSeleccionadaId = null;
     let pantallaRegresoConflicto = "sf-cal-vista-programar";
 
