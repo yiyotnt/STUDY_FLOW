@@ -38,3 +38,23 @@ Enlaces del proyecto
 
 - [Diseño de StudyFlow en Figma](https://www.figma.com/design/Ho38aMPk0M3adet789xUjD/Studyflow?node-id=1586-317)
 - [Repositorio de escenarios Gherkin](https://github.com/yiyotnt/GherkinSTUDYFLOW.features) 
+
+## Demostración del Sprint 2
+
+StudyFlow usa HTML, CSS y JavaScript vanilla. Sirve esta carpeta como sitio estático y abre `index.html`. Para explorar ambos perfiles, abre **Iniciar sesión**, selecciona **Estudiante** o **Tutor** y usa **Rellenar datos de prueba**.
+
+| Tarea | Dónde probarla |
+| --- | --- |
+| S2-T13 | Estudiante → Tutoría. Usa el código `TUTOR26` y elige los permisos. |
+| S2-T18 | Estudiante → campana de Notificaciones. Muestra compromisos de los siguientes siete días. |
+| S2-T21 | Estudiante → Tutoría → Solicitar tutoría. Selecciona un horario de demostración y envía la solicitud. |
+| S2-T25 | Estudiante → Tutoría → Ver acuerdos. Abre un compromiso para consultar sus detalles. |
+| S2-T27 | Estudiante → Mensajes. Escribe un mensaje para consultar la respuesta simulada. |
+| S2-T30 | Estudiante → Mis cursos → Ver tareas → Ver detalle. |
+| S2-T34 | Estudiante → Recursos. Abre los materiales agrupados por curso. |
+| S2-T37 | Estudiante → Tareas → selecciona una actividad → Materiales de la actividad. |
+| S2-T40 | Estudiante → Ayuda / Tutorial. Selecciona un tema para seguir los pasos. |
+| S2-T42 | Tutor → Editar perfil. Cambia la foto y la descripción, y guarda. |
+| S2-T45 | Estudiante → Configuración. Activa el horario de silencio y ajusta las horas. |
+
+Las solicitudes, los mensajes, los enlaces de materiales, el horario de silencio y el perfil del tutor son datos locales de demostración. Los avisos se muestran en la campana del panel y la hora se calcula según el navegador.

@@ -1,10 +1,13 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inicio de tutor | StudyFlow</title><link rel="stylesheet" href="assets/styles/styles.css?v=2"><link rel="stylesheet" href="assets/styles/panel.css"><link rel="stylesheet" href="assets/styles/panel-tutor.css"><script src="assets/scripts/panel.js" defer></script><link rel="stylesheet" href="assets/styles/panel-header.css"></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inicio de tutor | StudyFlow</title><link rel="stylesheet" href="assets/styles/styles.css?v=2"><link rel="stylesheet" href="assets/styles/panel.css"><link rel="stylesheet" href="assets/styles/panel-tutor.css"><script src="assets/scripts/panel.js" defer></script><link rel="stylesheet" href="assets/styles/panel-header.css"><link rel="stylesheet" href="assets/styles/vinculacion-tutor.css">
+<link rel="stylesheet" href="assets/styles/sprint-estudiante.css">
+<script src="assets/scripts/perfil-tutor.js" defer></script>
+</head>
 <body data-perfil="tutor">
 <header class="encabezado-panel">
   <div class="barra"><a href="index.html"><img class="logo" src="assets/img/logo.png" alt="StudyFlow"></a><label class="buscar"><span aria-hidden="true">⌕</span><input id="buscar" type="search" aria-label="Buscar en el panel" placeholder="Buscar estudiantes, tareas o recursos…"></label><div class="cuenta"><button class="boton-notificaciones" type="button" id="abrir-notificaciones" aria-label="Notificaciones" aria-haspopup="dialog" aria-controls="notificaciones">
   <span class="campana" aria-hidden="true"></span>
-</button><a href="login.html?perfil=tutor" title="Volver al inicio de sesión"><b>T</b> Tutor</a></div></div>
+</button><a href="login.html?perfil=tutor" title="Volver al inicio de sesión"><b id="avatar-tutor">T</b> Tutor</a></div></div>
   <nav class="menu-panel" aria-label="Menú del panel">
     <button type="button" data-vista="Inicio" aria-current="page">Inicio</button>
     <button type="button" data-vista="Mis estudiantes" >Mis estudiantes</button>
@@ -13,11 +16,12 @@
     <button type="button" data-vista="Reportes" >Reportes</button>
     <button type="button" data-vista="Mensajes" >Mensajes</button>
     <button type="button" data-vista="Ayuda / Tutorial" >Ayuda / Tutorial</button>
-    <button type="button" data-vista="Configuración" >Configuración</button>
+    <button type="button" id="editar-perfil-tutor" aria-haspopup="dialog" aria-controls="perfil-tutor">Editar perfil</button>
   </nav>
 </header>
 <div class="estructura">
 <main class="panel-inicio"><h1 id="saludo-tutor">Hola, tutor</h1><p>Revisa qué estudiantes requieren atención y consulta tus próximas tutorías.</p>
+  <p id="descripcion-tutor" hidden></p>
   <section class="card resumen"><div><h2>Resumen de seguimiento</h2><p>6 estudiantes asignados · 2 con riesgo alto · 2 con riesgo medio</p></div><button type="button" data-vista="Mis estudiantes">Ver mis estudiantes</button></section>
   <div class="columns tutor">
   <section class="card"><h2>Estudiantes en riesgo</h2><p>Estudiantes asignados con riesgo alto.</p><article class="fila riesgo" data-busqueda><div><strong>Valeria Torres</strong><p>42 % de progreso · 3 actividades vencidas</p></div><span>Riesgo alto</span></article><article class="fila riesgo" data-busqueda><div><strong>Diego Salazar</strong><p>54 % de progreso · 3 de 5 días de constancia</p></div><span>Riesgo alto</span></article><button type="button" data-vista="Riesgo alto">Ver lista de riesgo alto</button></section>
@@ -113,6 +117,23 @@
 
       <p class="sf-copyright">© 2026 StudyFlow. Todos los derechos reservados.</p>
     </footer>
+<dialog class="vinculo-tutor sf-sprint" id="perfil-tutor" aria-labelledby="perfil-tutor-titulo">
+  <h2 id="perfil-tutor-titulo">Editar perfil de tutor</h2>
+  <form id="form-perfil-tutor">
+    <div class="sf-sprint-foto"><img id="vista-foto-tutor" alt="Vista previa de tu foto" hidden><span id="inicial-tutor" aria-hidden="true">T</span></div>
+    <label for="foto-tutor">Foto de perfil</label>
+    <input id="foto-tutor" type="file" accept="image/jpeg,image/png,image/webp">
+    <p class="vinculo-ayuda" id="ayuda-foto-tutor">JPG, PNG o WebP de hasta 2 MB.</p>
+    <button class="vinculo-secundario" id="quitar-foto-tutor" type="button">Quitar foto</button>
+    <label for="bio-tutor">Descripción</label>
+    <textarea id="bio-tutor" maxlength="280" rows="4" placeholder="Cuéntales a tus estudiantes cómo los puedes acompañar."></textarea>
+    <div class="vinculo-acciones">
+      <button type="submit">Guardar perfil</button>
+      <button type="button" id="cerrar-perfil-tutor" class="vinculo-secundario">Cerrar</button>
+    </div>
+  </form>
+  <p id="estado-perfil-tutor" role="status"></p>
+</dialog>
 <dialog id="detalle" aria-labelledby="detalle-titulo"><h2 id="detalle-titulo"></h2><div id="detalle-contenido"></div><form method="dialog"><button autofocus>Cerrar</button></form></dialog>
 <dialog class="panel-notificaciones" id="notificaciones" aria-labelledby="notificaciones-titulo">
   <h2 id="notificaciones-titulo">Notificaciones</h2>

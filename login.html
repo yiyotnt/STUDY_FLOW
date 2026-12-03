@@ -271,6 +271,7 @@ document.addEventListener("DOMContentLoaded", () => {
         clave.value = "";
         try {
             sessionStorage.setItem("studyflow:saludo:" + perfil, cuenta?.nombre || "");
+            sessionStorage.setItem("studyflow:cuenta-" + perfil, email);
         } catch {
             // El acceso de demostración sigue disponible sin almacenamiento.
         }
