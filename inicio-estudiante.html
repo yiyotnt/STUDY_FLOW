@@ -4,6 +4,7 @@
 <script src="assets/scripts/vinculacion-tutor.js" defer></script>
 <link rel="stylesheet" href="assets/styles/sprint-estudiante.css">
 <script src="assets/scripts/recursos-estudiante.js" defer></script>
+<script src="assets/scripts/metas-estudiante.js" defer></script>
 <script src="assets/scripts/sprint-estudiante.js" defer></script>
 <link rel="stylesheet" href="assets/styles/tutoria-estudiante.css">
 <script src="assets/scripts/tutoria-estudiante.js" defer></script>
@@ -21,7 +22,7 @@
     <button type="button" data-vista="Mis cursos" >Mis cursos</button>
     <button type="button" data-vista="Tareas" >Tareas</button>
     <button type="button" data-vista="Calendarios" >Calendarios</button>
-    <button type="button" data-vista="Progresos" >Progresos</button>
+    <button type="button" data-sprint="progreso" aria-controls="sprint-vista" >Progresos</button>
     <button type="button" data-sprint="recursos" aria-controls="sprint-vista">Recursos</button>
     <button type="button" id="abrir-tutoria" aria-controls="vista-tutoria">Tutoría</button>
     <button type="button" data-sprint="mensajes" aria-controls="sprint-vista">Mensajes</button>
@@ -32,7 +33,7 @@
 <div class="estructura">
 <main class="panel-inicio"><div class="resumen"><div><small>HOY</small><h1>Organiza tu día</h1><p>Esto es lo que tienes previsto en tu agenda de ejemplo.</p></div><div><button type="button" data-vista="Personalizar panel">Personalizar panel</button> <button type="button" data-vista="Calendarios">Ver mi semana</button></div></div>
   <div class="columns"><section class="card"><h2>Próximos compromisos</h2><article class="fila " data-busqueda><div><strong>Práctica de derivadas</strong><p>Cálculo I · Entrega a las 18:00</p></div><span>Prioridad alta</span></article><article class="fila " data-busqueda><div><strong>Repaso de programación</strong><p>Programación I · Sesión de estudio a las 16:00</p></div><span>45 min</span></article></section>
-  <section class="card"><h2>Resumen de la semana</h2><div class="fila"><div><strong>3 pendientes</strong><p>Revisa qué tareas necesitan atención.</p></div><button type="button" data-vista="Tareas">Abrir</button></div><div class="fila"><div><strong>2 de 3 días de estudio</strong><p>Consulta tu avance semanal.</p></div><button type="button" data-vista="Progresos">Abrir</button></div></section></div>
+  <section class="card"><h2>Resumen de la semana</h2><div class="fila"><div><strong>3 pendientes</strong><p>Revisa qué tareas necesitan atención.</p></div><button type="button" data-vista="Tareas">Abrir</button></div><div class="fila"><div><strong>2 de 3 días de estudio</strong><p>Consulta tu avance semanal.</p></div><button type="button" data-sprint="progreso" aria-controls="sprint-vista">Abrir</button></div></section></div>
 
 <section id="vista-mis-cursos" class="sf-cursos" hidden>
     <div class="sf-cursos-cabecera">
