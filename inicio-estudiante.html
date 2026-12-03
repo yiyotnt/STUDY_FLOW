@@ -1,8 +1,11 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inicio de estudiante | StudyFlow</title><link rel="stylesheet" href="assets/styles/styles.css?v=2"><link rel="stylesheet" href="assets/styles/panel.css"><script src="assets/scripts/panel.js" defer></script><link rel="stylesheet" href="assets/styles/panel-tutor.css"><link rel="stylesheet" href="assets/styles/panel-header.css"><link rel="stylesheet" href="assets/styles/vinculacion-tutor.css">
+<script src="assets/scripts/vinculos-demo.js" defer></script>
 <script src="assets/scripts/vinculacion-tutor.js" defer></script>
 <link rel="stylesheet" href="assets/styles/sprint-estudiante.css">
 <script src="assets/scripts/sprint-estudiante.js" defer></script>
+<link rel="stylesheet" href="assets/styles/tutoria-estudiante.css">
+<script src="assets/scripts/tutoria-estudiante.js" defer></script>
 </head>
 <body data-perfil="estudiante">
 <header class="encabezado-panel">
@@ -18,10 +21,10 @@
     <button type="button" data-vista="Calendarios" >Calendarios</button>
     <button type="button" data-vista="Progresos" >Progresos</button>
     <button type="button" data-sprint="recursos" aria-haspopup="dialog">Recursos</button>
-    <button type="button" id="abrir-vinculacion" aria-haspopup="dialog" aria-controls="vincular-tutor">Tutoría</button>
+    <button type="button" id="abrir-tutoria" aria-controls="vista-tutoria">Tutoría</button>
     <button type="button" data-sprint="mensajes" aria-haspopup="dialog">Mensajes</button>
     <button type="button" data-sprint="tutorial" aria-haspopup="dialog">Ayuda / Tutorial</button>
-    <button type="button" data-sprint="silencio" aria-haspopup="dialog">Configuración</button>
+    <button type="button" id="abrir-configuracion" aria-controls="vista-configuracion">Configuración</button>
   </nav>
 </header>
 <div class="estructura">
@@ -1508,6 +1511,53 @@
 </section>
 
   <p id="resultado" role="status"></p>
+<section id="vista-tutoria" class="vista-tutoria" hidden aria-labelledby="titulo-tutoria">
+  <h1 id="titulo-tutoria" tabindex="-1">Tutoría</h1>
+  <p id="subtitulo-tutoria"></p>
+  <div class="tutoria-acciones" id="acciones-tutoria"></div>
+  <div id="contenido-tutoria"></div>
+  <p id="aviso-tutoria" role="status"></p>
+</section>
+<section id="vista-configuracion" hidden aria-labelledby="configuracion-titulo">
+  <h1 id="configuracion-titulo" tabindex="-1">Configuración</h1>
+  <p>Gestiona tu vínculo con el tutor y las notificaciones de StudyFlow.</p>
+  <div class="configuracion-grid">
+    <section class="card vinculacion-card" aria-labelledby="titulo-vinculacion">
+      <h2 id="titulo-vinculacion">Vinculación con tutor</h2>
+      <p id="estado-vinculacion" class="vinculo-estado">Sin tutor vinculado</p>
+      <form id="buscar-tutor">
+        <label for="codigo-tutor">Código de invitación</label>
+        <div class="vinculo-fila">
+          <input id="codigo-tutor" name="codigo" type="text" required maxlength="32" autocomplete="off"
+            autocapitalize="characters" spellcheck="false" aria-describedby="ayuda-codigo-tutor error-codigo-tutor">
+          <button type="submit">Revisar código</button>
+        </div>
+        <p id="ayuda-codigo-tutor">Pídele al tutor el código que aparece en Tutor → Configuración → Código de invitación.</p>
+        <p id="error-codigo-tutor" role="alert"></p>
+      </form>
+      <form id="permisos-tutor" hidden>
+        <h3 id="nombre-tutor-vinculado" tabindex="-1"></h3>
+        <fieldset>
+          <legend>¿Qué información autorizas compartir?</legend>
+          <label><input type="checkbox" name="permiso" value="cursos"> Cursos y horarios</label>
+          <label><input type="checkbox" name="permiso" value="actividades"> Tareas y evaluaciones</label>
+          <label><input type="checkbox" name="permiso" value="progreso"> Progreso académico</label>
+        </fieldset>
+        <p>El tutor verá únicamente las categorías que selecciones.</p>
+        <div class="vinculo-acciones">
+          <button type="submit">Aceptar vinculación</button>
+        </div>
+      </form>
+      <button type="button" id="desvincular-tutor" hidden>Desvincular tutor</button>
+      <p id="aviso-vinculacion" role="status"></p>
+    </section>
+    <section class="card" aria-labelledby="notificaciones-config-titulo">
+      <h2 id="notificaciones-config-titulo">Notificaciones</h2>
+      <p>Elige cuándo se deben pausar los avisos del panel.</p>
+      <button type="button" data-sprint="silencio" aria-haspopup="dialog">Horario de silencio</button>
+    </section>
+  </div>
+</section>
 </main>
 </div>
     <footer class="sf-footer">
@@ -1601,44 +1651,6 @@
 
       <p class="sf-copyright">© 2026 StudyFlow. Todos los derechos reservados.</p>
     </footer>
-<dialog class="vinculo-tutor" id="vincular-tutor" aria-labelledby="titulo-vinculacion">
-  <h2 id="titulo-vinculacion">Tutoría</h2>
-  <div class="vinculo-acciones">
-    <button type="button" class="vinculo-secundario" data-sprint="solicitud">Solicitar tutoría</button>
-    <button type="button" class="vinculo-secundario" data-sprint="acuerdos">Ver acuerdos</button>
-  </div>
-  <p class="vinculo-intro">Ingresa el código de invitación y elige qué información quieres compartir.</p>
-  <form id="buscar-tutor">
-    <label for="codigo-tutor">Código de invitación</label>
-    <div class="vinculo-fila">
-      <input id="codigo-tutor" name="codigo" type="text" placeholder="Ej. TUTOR26" required maxlength="24"
-        autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="ayuda-codigo-tutor error-codigo-tutor">
-      <button type="submit">Buscar tutor</button>
-    </div>
-    <p id="ayuda-codigo-tutor" class="vinculo-ayuda">Código de demostración <strong>TUTOR26</strong></p>
-    <p id="error-codigo-tutor" role="alert"></p>
-  </form>
-  <form id="permisos-tutor" hidden>
-    <div class="vinculo-perfil">
-      <p id="estado-vinculacion"></p>
-      <h3 id="nombre-tutor-vinculado" tabindex="-1"></h3>
-    </div>
-    <fieldset>
-      <legend>¿Qué quieres compartir?</legend>
-      <label><input type="checkbox" name="permiso" value="cursos"><span>Cursos y horarios<small>Cursos del ciclo y horarios de clase.</small></span></label>
-      <label><input type="checkbox" name="permiso" value="actividades"><span>Tareas y evaluaciones<small>Fechas de entrega y estado de tus actividades.</small></span></label>
-      <label><input type="checkbox" name="permiso" value="progreso"><span>Progreso académico<small>Avance semanal y constancia de estudio.</small></span></label>
-    </fieldset>
-    <p class="vinculo-ayuda">Puedes guardar el vínculo sin compartir datos y cambiar tus permisos cuando quieras.</p>
-    <div class="vinculo-acciones">
-      <button type="submit">Vincular tutor</button>
-      <button type="button" id="desvincular-tutor" class="vinculo-secundario" hidden>Desvincular tutor</button>
-    </div>
-  </form>
-  <p id="aviso-vinculacion" role="status"></p>
-  <form method="dialog"><button class="vinculo-secundario">Cerrar</button></form>
-</dialog>
-
 <dialog id="detalle" aria-labelledby="detalle-titulo"><h2 id="detalle-titulo"></h2><div id="detalle-contenido"></div><form method="dialog"><button autofocus>Cerrar</button></form></dialog>
 <dialog class="vinculo-tutor sf-sprint" id="sprint-dialogo" aria-labelledby="sprint-titulo">
   <h2 id="sprint-titulo" tabindex="-1"></h2>

@@ -45,16 +45,18 @@ StudyFlow usa HTML, CSS y JavaScript vanilla. Sirve esta carpeta como sitio est�
 
 | Tarea | Dónde probarla |
 | --- | --- |
-| S2-T13 | Estudiante → Tutoría. Usa el código `TUTOR26` y elige los permisos. |
+| S2-T13 | Genera un código en Tutor → Configuración → Código de invitación. Úsalo en Estudiante → Configuración → Vinculación con tutor. Revisa los permisos en Tutor → Mis estudiantes. |
 | S2-T18 | Estudiante → campana de Notificaciones. Muestra compromisos de los siguientes siete días. |
-| S2-T21 | Estudiante → Tutoría → Solicitar tutoría. Selecciona un horario de demostración y envía la solicitud. |
-| S2-T25 | Estudiante → Tutoría → Ver acuerdos. Abre un compromiso para consultar sus detalles. |
+| S2-T21 | Estudiante → Tutoría → Solicitar tutoría. Elige un horario, revisa la solicitud y envíala. |
+| S2-T25 | Estudiante → Tutoría → Ver acuerdos. Abre un compromiso para consultar sus detalles en la misma sección. |
 | S2-T27 | Estudiante → Mensajes. Escribe un mensaje para consultar la respuesta simulada. |
 | S2-T30 | Estudiante → Mis cursos → Ver tareas → Ver detalle. |
 | S2-T34 | Estudiante → Recursos. Abre los materiales agrupados por curso. |
 | S2-T37 | Estudiante → Tareas → selecciona una actividad → Materiales de la actividad. |
 | S2-T40 | Estudiante → Ayuda / Tutorial. Selecciona un tema para seguir los pasos. |
-| S2-T42 | Tutor → Editar perfil. Cambia la foto y la descripción, y guarda. |
-| S2-T45 | Estudiante → Configuración. Activa el horario de silencio y ajusta las horas. |
+| S2-T42 | Tutor → Configuración → Perfil del tutor → Editar perfil. Cambia la foto y la descripción, y guarda. |
+| S2-T45 | Estudiante → Configuración → Notificaciones → Horario de silencio. Activa el horario de silencio y ajusta las horas. |
 
 Las solicitudes, los mensajes, los enlaces de materiales, el horario de silencio y el perfil del tutor son datos locales de demostración. Los avisos se muestran en la campana del panel y la hora se calcula según el navegador.
+
+La vinculación es una demostración de navegador. Abre ambos perfiles desde la misma dirección en el mismo navegador para comprobar el intercambio local. El panel del tutor muestra una copia de los datos autorizados en el momento de aceptar o guardar los permisos.
