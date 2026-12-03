@@ -410,6 +410,11 @@ function abrirPantallaTareas(pantalla) {
             if (!tarea) return;
 
             tarea.completada = !tarea.completada;
+            const dia = metasEstudiante.diaLocal(new Date());
+            const semana = metasEstudiante.semana();
+            const anteriores = Array.isArray(tarea.diasCompletada) ? tarea.diasCompletada : [];
+            const completadas = anteriores.filter(fecha => fecha < semana.inicio || fecha > semana.fin);
+            tarea.diasCompletada = tarea.completada ? [...completadas, dia] : completadas;
 
             guardar();
             pintarTareas();
@@ -437,6 +442,7 @@ function abrirPantallaTareas(pantalla) {
         document.querySelector("#sf-detalle-titulo").focus();
     });
 
+    window.studyFlowFechasActividades = () => tareas.flatMap(tarea => tarea.diasCompletada || []);
     window.studyFlowActividades = () => tareas.filter(tarea => ajustesEstudiante.registroActivo("tareas", tarea.id))
         .map(tarea => ({ ...tarea }));
     document.addEventListener("studyflow:preferencias", evento => {
@@ -1868,6 +1874,14 @@ window.sfHU42Redistribuir = function () {
 
     const claveActiva = "studyflow-concentracion-activa-hu21";
     const claveHistorial = "studyflow-concentraciones-hu21";
+    window.studyFlowFechasSesiones = () => {
+        try {
+            const historial = JSON.parse(localStorage.getItem(claveHistorial));
+            return Array.isArray(historial) ? historial.map(registro => registro.fecha) : [];
+        } catch {
+            return [];
+        }
+    };
 
     let duracion = 25;
     let horaFinal = 0;

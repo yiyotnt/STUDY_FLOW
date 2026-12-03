@@ -541,6 +541,137 @@
         }, () => abrirActividad(id));
     }
 
+    const unidadesMeta = { actividades: "actividades completadas", sesiones: "sesiones realizadas" };
+
+    function fechaMeta(fecha) {
+        return new Date(fecha + "T12:00:00").toLocaleDateString("es-PE", { day: "numeric", month: "long" });
+    }
+
+    function etiquetaSemana(periodo) {
+        return fechaMeta(periodo.inicio) + " al " + fechaMeta(periodo.fin);
+    }
+
+    function metasGuardadas() {
+        try {
+            return metasEstudiante.actualizar();
+        } catch {
+            aviso.textContent = "No se pudo actualizar el historial en este navegador.";
+            return ajustesEstudiante.leer("metas-semanales", {});
+        }
+    }
+
+    function tarjetaProgreso(nombre, texto) {
+        const tarjeta = crear("section", undefined, "sf-progreso-card");
+        tarjeta.append(crear("h2", nombre), crear("p", texto));
+        cuerpo.append(tarjeta);
+        return tarjeta;
+    }
+
+    function barraMeta(meta, resultado, tarjeta) {
+        const barra = crear("progress", undefined, "sf-barra-meta");
+        barra.max = meta.objetivo;
+        barra.value = Math.min(resultado.cantidad, meta.objetivo);
+        barra.setAttribute("aria-label", "Avance de la meta semanal");
+        tarjeta.append(barra);
+    }
+
+    function progreso() {
+        for (const opcion of menu.querySelectorAll("button[aria-current]")) opcion.removeAttribute("aria-current");
+        menu.querySelector('[data-sprint="progreso"]').setAttribute("aria-current", "page");
+        abrirVista("Progresos", () => {
+            const semana = metasEstudiante.semana();
+            const guardadas = metasGuardadas();
+            cuerpo.append(crear("p", "Consulta tu avance y organiza tus metas de estudio."));
+            tarjetaProgreso("Semana del " + etiquetaSemana(semana),
+                metasEstudiante.fechas("actividades", semana).length + " actividades completadas · "
+                + metasEstudiante.fechas("sesiones", semana).length + " sesiones de concentración finalizadas");
+            const meta = guardadas[semana.inicio];
+            if (meta) {
+                const resultado = metasEstudiante.resumen(meta);
+                const panel = tarjetaProgreso("Meta semanal", resultado.cantidad + " de " + meta.objetivo + " " + unidadesMeta[meta.tipo]);
+                barraMeta(meta, resultado, panel);
+                panel.append(boton(resultado.logro ? "Ver logro" : "Ver meta", () => verMeta(meta)));
+            } else {
+                tarjetaProgreso("Meta semanal", "Todavía no has definido una meta para esta semana.")
+                    .append(boton("Definir meta", () => editarMeta(semana)));
+            }
+            const siguiente = metasEstudiante.semana(1);
+            const futura = guardadas[siguiente.inicio];
+            const plan = tarjetaProgreso("Próxima semana", futura ? futura.objetivo + " " + unidadesMeta[futura.tipo] : "Puedes preparar tu siguiente meta con anticipación.");
+            plan.append(boton(futura ? "Editar próxima meta" : "Ajustar meta para la próxima semana", () => editarMeta(siguiente, futura, true), true));
+            const historial = Object.values(guardadas).filter(registro => registro.resultado)
+                .sort((a, b) => b.inicio.localeCompare(a.inicio));
+            if (historial.length) {
+                const resultados = tarjetaProgreso("Resultados semanales", "Consulta el resultado de una semana cerrada.");
+                for (const registro of historial) {
+                    resultados.append(boton("Semana del " + etiquetaSemana(registro), () => verMeta(registro), true));
+                }
+            }
+        }, null);
+    }
+
+    function editarMeta(semana, meta, futura = false) {
+        abrirVista(futura ? "Ajustar meta semanal" : meta ? "Editar meta semanal" : "Definir meta semanal", () => {
+            cuerpo.append(crear("p", (futura ? "Próxima semana · " : "Semana del ") + etiquetaSemana(semana)));
+            const formulario = crear("form", undefined, "sf-form-meta");
+            formulario.id = "form-meta-semanal";
+            formulario.innerHTML = '<fieldset class="sf-progreso-card"><legend>Tipo de meta</legend><label><input type="radio" name="tipo" value="actividades" required> Actividades completadas</label><label><input type="radio" name="tipo" value="sesiones" required> Sesiones de estudio realizadas</label></fieldset><div class="sf-progreso-card"><label for="meta-objetivo">Cantidad objetivo</label><input type="number" id="meta-objetivo" name="objetivo" min="1" max="100" step="1" required><p id="meta-unidad"></p></div>';
+            const tipo = formulario.elements.tipo;
+            const objetivo = formulario.elements.objetivo;
+            objetivo.setAttribute("aria-describedby", "meta-unidad");
+            tipo.value = meta?.tipo || "actividades";
+            objetivo.value = meta?.objetivo || "";
+            const unidad = formulario.querySelector("#meta-unidad");
+            const actualizarUnidad = () => { unidad.textContent = unidadesMeta[tipo.value] + " durante la semana."; };
+            actualizarUnidad();
+            formulario.addEventListener("change", actualizarUnidad);
+            cuerpo.append(formulario);
+            const guardarMeta = crear("button", "Guardar meta");
+            guardarMeta.type = "submit";
+            guardarMeta.setAttribute("form", formulario.id);
+            acciones.append(guardarMeta, boton("Cancelar", () => meta && !futura ? verMeta(meta) : progreso(), true));
+            formulario.addEventListener("submit", evento => {
+                evento.preventDefault();
+                if (semana.fin < metasEstudiante.semana().inicio) {
+                    aviso.textContent = "La semana ya cerró. Regresa a Progresos y elige una semana abierta.";
+                    return;
+                }
+                try {
+                    const nueva = { ...semana, tipo: tipo.value, objetivo: objetivo.valueAsNumber };
+                    metasEstudiante.guardar(semana, nueva.tipo, nueva.objetivo);
+                    if (futura) progreso();
+                    else verMeta(nueva);
+                    aviso.textContent = "Meta guardada.";
+                } catch {
+                    aviso.textContent = "No se pudo guardar la meta. Puedes volver a intentarlo.";
+                }
+            });
+        }, null);
+    }
+
+    function verMeta(meta) {
+        const resultado = metasEstudiante.resumen(meta);
+        const cerrada = Boolean(meta.resultado);
+        const actual = metasEstudiante.semana().inicio === meta.inicio;
+        const faltan = Math.max(0, meta.objetivo - resultado.cantidad);
+        abrirVista(cerrada ? "Resultado de la semana" : resultado.logro ? "Meta alcanzada" : "Meta semanal", () => {
+            metasGuardadas();
+            cuerpo.append(crear("p", "Semana del " + etiquetaSemana(meta) + (cerrada ? " · Cerrada" : " · En curso")));
+            if (cerrada) {
+                const siguiente = metasEstudiante.semana(1);
+                acciones.append(boton("Ajustar meta para la próxima semana",
+                    () => editarMeta(siguiente, metasGuardadas()[siguiente.inicio], true)));
+            } else if (actual && !resultado.logro) acciones.append(boton("Editar meta", () => editarMeta(meta, meta)));
+            acciones.append(boton("Volver a Progresos", progreso, Boolean(acciones.childElementCount)));
+            const descripcion = cerrada ? "Resultado guardado para esta semana."
+                : resultado.logro ? "Cumpliste tu objetivo semanal."
+                : "Te faltan " + faltan + " para alcanzar tu meta.";
+            const tarjeta = tarjetaProgreso(resultado.cantidad + " de " + meta.objetivo + " " + unidadesMeta[meta.tipo], descripcion);
+            barraMeta(meta, resultado, tarjeta);
+            if (resultado.logro) tarjetaProgreso("Logro registrado", "Meta semanal · " + fechaMeta(resultado.logro));
+        }, null);
+    }
+
     function tutorial() {
         let indice = 0;
         function pintar() {
@@ -705,7 +836,7 @@
 
     const vistas = {
         mensajes, recursos,
-        materiales: vincularMateriales, tutorial, silencio: configurarSilencio
+        materiales: vincularMateriales, tutorial, silencio: configurarSilencio, progreso
     };
     for (const control of document.querySelectorAll("[data-sprint]")) {
         control.addEventListener("click", () => vistas[control.dataset.sprint]());
