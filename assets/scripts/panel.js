@@ -62,7 +62,7 @@ for (const boton of document.querySelectorAll("[data-vista]")) {
         opcion.removeAttribute("aria-current");
     });
 
-    boton.setAttribute("aria-current", "page");
+    document.querySelector(`.menu-panel [data-vista="${vista}"]`)?.setAttribute("aria-current", "page");
 
     if (!mostrarCursos) {
         buscador.value = "";
@@ -85,7 +85,7 @@ for (const boton of document.querySelectorAll("[data-vista]")) {
         if (vista === "Personalizar panel") {
             const control = document.createElement("input");
             control.type = "checkbox";
-            const resumen = document.querySelector(".columns .card:last-child");
+            const resumen = document.querySelector("#resumen-semanal");
             control.checked = !resumen.hidden;
             control.addEventListener("change", () => { resumen.hidden = !control.checked; });
             const etiqueta = document.createElement("label");
@@ -344,6 +344,24 @@ function abrirPantallaTareas(pantalla) {
 
         lista.replaceChildren(fragmento);
         pintarDetalle();
+
+        const ahora = new Date();
+        const limite = new Date(ahora);
+        limite.setDate(limite.getDate() + 7);
+        const pendientes = tareas.filter(tarea => !tarea.completada);
+        const proximas = pendientes.filter(tarea => {
+            const entrega = new Date(tarea.fecha + "T" + tarea.hora);
+            return entrega >= ahora && entrega <= limite;
+        });
+        const indicadores = {
+            pendientes: pendientes.length,
+            cursos: new Set(tareas.map(tarea => tarea.curso)).size,
+            proximas: proximas.length,
+            progreso: (tareas.length ? Math.round((tareas.length - pendientes.length) / tareas.length * 100) : 0) + "%"
+        };
+        for (const control of document.querySelectorAll("[data-indicador]")) {
+            control.textContent = indicadores[control.dataset.indicador];
+        }
     }
 
     
