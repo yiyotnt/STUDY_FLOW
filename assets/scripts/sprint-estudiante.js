@@ -16,10 +16,6 @@
         { id: "ensayo", curso: "Comunicación", titulo: "Estructura del ensayo", nota: "Redacta una tesis específica, desarrolla una idea por párrafo y termina retomando el argumento central." },
         { id: "normalizacion", curso: "Base de Datos", titulo: "Normalización de tablas", nota: "Identifica claves y dependencias funcionales. Separa los atributos que dependen de una parte de la clave o de otros atributos no clave." }
     ];
-    const acuerdos = [
-        { titulo: "Practicar derivadas antes de la próxima sesión", curso: "Cálculo I", detalle: "Resuelve cinco ejercicios de la guía. Anota en qué paso tienes dudas y lleva tus procedimientos a la tutoría.", estado: "Pendiente" },
-        { titulo: "Preparar un plan de estudio semanal", curso: "Organización académica", detalle: "Separa tres bloques de 30 minutos en tu calendario y reserva uno para repasar los temas que te resultaron más difíciles.", estado: "En curso" }
-    ];
     const tutoriales = [
         { titulo: "Registra una actividad", pasos: ["Abre Tareas desde el menú del panel.", "Elige Nueva actividad y selecciona Tarea o Evaluación.", "Completa el curso, el título, la fecha y la hora de entrega. Guarda la actividad."] },
         { titulo: "Organiza una sesión de estudio", pasos: ["Abre Calendarios.", "Selecciona Programar sesión y elige curso, fecha, hora y duración.", "Revisa si hay cruces de horario antes de confirmar."] },
@@ -105,54 +101,6 @@
         const item = crear("article", undefined, "sf-sprint-fila");
         item.append(crear("strong", tituloFila), crear("p", detalle));
         return item;
-    }
-
-    function solicitudes() {
-        abrirVista("Solicitar tutoría", () => {
-            cuerpo.append(crear("p", "Horarios de demostración de " + tutor + " · hora local."));
-            const horarios = [{ fecha: fechaLocal(1), hora: "15:00" }, { fecha: fechaLocal(2), hora: "11:30" }, { fecha: fechaLocal(4), hora: "17:00" }];
-            const enviadas = leer("solicitudes", []);
-            const formulario = crear("form");
-            formulario.innerHTML = '<label for="horario-tutoria">Horario disponible</label><select id="horario-tutoria" name="horario" required><option value="">Elige un horario</option></select><label for="motivo-tutoria">Motivo (opcional)</label><textarea id="motivo-tutoria" name="motivo" rows="3" maxlength="200"></textarea><button type="submit">Enviar solicitud</button>';
-            const selector = formulario.elements.horario;
-            for (const horario of horarios) {
-                const id = horario.fecha + "T" + horario.hora;
-                if (!enviadas.some(solicitud => solicitud.id === id)) {
-                    selector.add(new Option(cuando(horario), id));
-                }
-            }
-            if (selector.options.length > 1) cuerpo.append(formulario);
-            else cuerpo.append(crear("p", "Ya solicitaste todos los horarios de esta demostración."));
-            for (const enviada of enviadas.filter(entrada => momento(entrada) >= new Date())) {
-                cuerpo.append(fila("Solicitud enviada", cuando(enviada) + " · Pendiente de confirmación"));
-            }
-            formulario.addEventListener("submit", evento => {
-                evento.preventDefault();
-                const id = selector.value;
-                const [fecha, hora] = id.split("T");
-                const actualizadas = leer("solicitudes", []);
-                const disponible = horarios.some(horario => id === horario.fecha + "T" + horario.hora);
-                if (!disponible || actualizadas.some(solicitud => solicitud.id === id) || momento({ fecha, hora }) <= new Date()) {
-                    aviso.textContent = "El horario ya no está disponible. Vuelve a seleccionar.";
-                    return;
-                }
-                if (guardar("solicitudes", [...actualizadas, { id, fecha, hora, motivo: formulario.elements.motivo.value.trim() }])) {
-                    solicitudes();
-                    aviso.textContent = "Solicitud enviada. Tu tutoría está pendiente de confirmación.";
-                }
-            });
-        });
-    }
-
-    function verAcuerdos() {
-        abrirVista("Acuerdos de tutoría", () => {
-            cuerpo.append(crear("p", "Compromisos de demostración acordados con " + tutor + "."));
-            for (const acuerdo of acuerdos) {
-                const detalle = crear("details", undefined, "sf-sprint-fila");
-                detalle.append(crear("summary", acuerdo.titulo), crear("p", acuerdo.curso + " · " + acuerdo.estado), crear("p", acuerdo.detalle));
-                cuerpo.append(detalle);
-            }
-        });
     }
 
     function mensajes() {
@@ -372,7 +320,7 @@
     }
 
     const vistas = {
-        solicitud: solicitudes, acuerdos: verAcuerdos, mensajes, recursos,
+        mensajes, recursos,
         materiales: vincularMateriales, tutorial, silencio: configurarSilencio
     };
     for (const control of document.querySelectorAll("[data-sprint]")) {

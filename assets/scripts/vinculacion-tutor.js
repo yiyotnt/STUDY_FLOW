@@ -1,104 +1,232 @@
 (() => {
-    const dialogo = document.querySelector("#vincular-tutor");
-    const abrir = document.querySelector("#abrir-vinculacion");
-    const buscar = dialogo.querySelector("#buscar-tutor");
-    const permisos = dialogo.querySelector("#permisos-tutor");
-    const codigo = buscar.elements.codigo;
-    const opciones = [...permisos.querySelectorAll('input[type="checkbox"]')];
-    const tituloTutor = dialogo.querySelector("#nombre-tutor-vinculado");
-    const estado = dialogo.querySelector("#estado-vinculacion");
-    const error = dialogo.querySelector("#error-codigo-tutor");
-    const aviso = dialogo.querySelector("#aviso-vinculacion");
-    const desvincular = dialogo.querySelector("#desvincular-tutor");
-    const confirmar = permisos.querySelector('button[type="submit"]');
-    const tutor = { codigo: "TUTOR26", nombre: "Nicolás Ibanco" };
-    let encontrado = false;
+    const menu = document.querySelector(".menu-panel");
+    const botonConfig = document.querySelector("#abrir-configuracion");
+    const esEstudiante = document.body.dataset.perfil === "estudiante";
 
-    function clave() {
-        const cuenta = sessionStorage.getItem("studyflow:cuenta-estudiante") || "vista-demo";
-        return "studyflow:hu13:" + cuenta;
+    function marcar(boton) {
+        for (const opcion of menu.querySelectorAll("button")) opcion.removeAttribute("aria-current");
+        boton.setAttribute("aria-current", "page");
     }
 
-    function leerVinculo() {
-        try {
-            const datos = JSON.parse(sessionStorage.getItem(clave()));
-            return datos?.codigo === tutor.codigo && Array.isArray(datos.permisos) ? datos : null;
-        } catch {
-            return null;
+    menu.addEventListener("click", evento => {
+        const boton = evento.target.closest("button");
+        if (boton) marcar(boton);
+    }, true);
+
+    function fechaLarga(timestamp) {
+        return new Intl.DateTimeFormat("es-PE", { dateStyle: "medium", timeStyle: "short" })
+            .format(timestamp);
+    }
+
+    if (!esEstudiante) {
+        const inicio = document.querySelector("#tutor-inicio");
+        const config = document.querySelector("#configuracion-tutor-vista");
+        const estudiantes = document.querySelector("#tutor-estudiantes-vista");
+        const botonInicio = menu.querySelector('[data-vista="Inicio"]');
+        const botonEstudiantes = menu.querySelector("[data-estudiantes-vinculados]");
+        const salidaCodigo = document.querySelector("#codigo-tutor-activo");
+        const lista = document.querySelector("#estudiantes-vinculados");
+
+        function mostrar(vista, boton) {
+            for (const panel of [inicio, config, estudiantes]) panel.hidden = panel !== vista;
+            marcar(boton);
+            vista.querySelector("[tabindex='-1']")?.focus();
         }
+
+        function pintarCodigo() {
+            const invitacion = vinculosDemo.codigoActual();
+            salidaCodigo.textContent = vinculosDemo.invitacionVigente(invitacion)
+                ? invitacion.codigo + " · Vence el " + fechaLarga(invitacion.vence)
+                : "Aún no tienes un código vigente.";
+        }
+
+        function pintarEstudiantes() {
+            lista.replaceChildren();
+            for (const vinculo of vinculosDemo.estudiantes()) {
+                const ficha = document.createElement("details");
+                ficha.className = "fila vinculo-ficha";
+                const nombre = document.createElement("summary");
+                nombre.textContent = vinculo.estudiante;
+                ficha.append(nombre);
+                const autorizados = Object.entries(vinculo.datos);
+                if (!autorizados.length) {
+                    const sinDatos = document.createElement("p");
+                    sinDatos.textContent = "El estudiante todavía no ha autorizado datos académicos.";
+                    ficha.append(sinDatos);
+                }
+                for (const [categoria, informacion] of autorizados) {
+                    const titulo = document.createElement("h3");
+                    titulo.textContent = vinculosDemo.permisos[categoria];
+                    const datos = document.createElement("ul");
+                    for (const linea of informacion) {
+                        const elemento = document.createElement("li");
+                        elemento.textContent = linea;
+                        datos.append(elemento);
+                    }
+                    ficha.append(titulo, datos);
+                }
+                lista.append(ficha);
+            }
+            if (!lista.childElementCount) lista.textContent = "Todavía no hay estudiantes vinculados.";
+        }
+
+        botonInicio.addEventListener("click", () => mostrar(inicio, botonInicio), true);
+        botonConfig.addEventListener("click", () => {
+            mostrar(config, botonConfig);
+            pintarCodigo();
+        });
+        for (const boton of document.querySelectorAll("[data-estudiantes-vinculados]")) {
+            boton.addEventListener("click", () => {
+                mostrar(estudiantes, botonEstudiantes);
+                pintarEstudiantes();
+            });
+        }
+        document.querySelector("#generar-codigo-tutor").addEventListener("click", () => {
+            const aviso = document.querySelector("#aviso-codigo-tutor");
+            try {
+                vinculosDemo.crearCodigo();
+                pintarCodigo();
+                aviso.textContent = "Código de invitación generado.";
+            } catch {
+                aviso.textContent = "No se pudo guardar el código en este navegador.";
+            }
+        });
+        window.addEventListener("storage", evento => {
+            if (vinculosDemo.esCambio(evento)) {
+                if (!estudiantes.hidden) pintarEstudiantes();
+                if (!config.hidden) pintarCodigo();
+            }
+        });
+        return;
     }
 
-    function mostrar(vinculo) {
-        encontrado = Boolean(vinculo);
+    const config = document.querySelector("#vista-configuracion");
+    const buscar = config.querySelector("#buscar-tutor");
+    const permisos = config.querySelector("#permisos-tutor");
+    const codigo = buscar.elements.codigo;
+    const nombreTutor = config.querySelector("#nombre-tutor-vinculado");
+    const estado = config.querySelector("#estado-vinculacion");
+    const error = config.querySelector("#error-codigo-tutor");
+    const aviso = config.querySelector("#aviso-vinculacion");
+    const quitar = config.querySelector("#desvincular-tutor");
+    const confirmar = permisos.querySelector('button[type="submit"]');
+    const opciones = [...permisos.querySelectorAll('input[type="checkbox"]')];
+    let revisado = null;
+
+    function pintar() {
+        const vinculo = vinculosDemo.vinculoEstudiante();
+        revisado = null;
         buscar.reset();
-        buscar.hidden = encontrado;
-        permisos.hidden = !encontrado;
-        desvincular.hidden = !encontrado;
+        permisos.reset();
         codigo.removeAttribute("aria-invalid");
         error.textContent = "";
-        tituloTutor.textContent = tutor.nombre;
-        estado.textContent = encontrado ? "Tutor vinculado" : "Tutor encontrado";
-        confirmar.textContent = encontrado ? "Guardar permisos" : "Vincular tutor";
-        for (const opcion of opciones) {
-            opcion.checked = vinculo?.permisos.includes(opcion.value) ?? false;
-        }
+        buscar.hidden = Boolean(vinculo);
+        permisos.hidden = !vinculo;
+        quitar.hidden = !vinculo;
+        estado.textContent = vinculo ? "Tutor vinculado" : "Sin tutor vinculado";
+        nombreTutor.textContent = vinculo?.tutor.nombre || "";
+        confirmar.textContent = vinculo ? "Guardar permisos" : "Aceptar vinculación";
+        for (const opcion of opciones) opcion.checked = Boolean(vinculo && Object.hasOwn(vinculo.datos, opcion.value));
     }
 
-    abrir.addEventListener("click", () => {
+    function codigoInvalido() {
+        revisado = null;
+        codigo.setAttribute("aria-invalid", "true");
+        error.textContent = "El código es inválido o ha vencido";
+        permisos.hidden = true;
+        codigo.focus();
+    }
+
+    function datosAutorizados() {
+        const autorizados = new FormData(permisos).getAll("permiso");
+        const datos = {};
+        const actividades = window.studyFlowActividades();
+        if (autorizados.includes("cursos")) {
+            datos.cursos = Array.from(document.querySelectorAll(".sf-cursos-grid .sf-curso"), curso =>
+                curso.querySelector("h2").textContent + " · " + curso.querySelector("p").textContent);
+        }
+        if (autorizados.includes("actividades")) {
+            datos.actividades = actividades.map(actividad =>
+                [actividad.tipo, actividad.titulo, actividad.curso, actividad.fecha, actividad.completada ? "Completada" : "Pendiente"].join(" · "));
+            if (!datos.actividades.length) datos.actividades.push("Sin actividades registradas.");
+        }
+        if (autorizados.includes("progreso")) {
+            datos.progreso = [actividades.filter(actividad => actividad.completada).length
+                + " de " + actividades.length + " actividades completadas."];
+        }
+        return datos;
+    }
+
+    botonConfig.addEventListener("click", () => {
+        for (const selector of [".resumen", ".columns", "#vista-mis-cursos", "#vista-registrar-curso"]) {
+            document.querySelector(selector).hidden = true;
+        }
+        ocultarPantallasTareas();
+        ocultarPantallaCalendarios();
+        config.hidden = false;
         aviso.textContent = "";
-        mostrar(leerVinculo());
-        dialogo.showModal();
-        (buscar.hidden ? tituloTutor : codigo).focus();
+        pintar();
+        config.querySelector("h1").focus();
     });
+
+    menu.addEventListener("click", evento => {
+        const boton = evento.target.closest("button");
+        if (boton && boton !== botonConfig && !config.hidden) {
+            config.hidden = true;
+            if (!["Inicio", "Mis cursos", "Tareas", "Calendarios"].includes(boton.dataset.vista)) {
+                document.querySelector(".resumen").hidden = false;
+                document.querySelector(".columns").hidden = false;
+            }
+        }
+    }, true);
+    document.addEventListener("studyflow:actividad", () => { config.hidden = true; });
 
     codigo.addEventListener("input", () => {
+        revisado = null;
+        permisos.hidden = true;
         codigo.removeAttribute("aria-invalid");
         error.textContent = "";
-    });
-
-    buscar.addEventListener("submit", (evento) => {
-        evento.preventDefault();
-        if (codigo.value.trim().toUpperCase() !== tutor.codigo) {
-            codigo.setAttribute("aria-invalid", "true");
-            error.textContent = "Código inválido. Revisa el código de tu tutor e inténtalo de nuevo.";
-            codigo.focus();
-            return;
-        }
-
-        encontrado = true;
-        permisos.hidden = false;
         aviso.textContent = "";
-        tituloTutor.focus();
     });
 
-    permisos.addEventListener("submit", (evento) => {
+    buscar.addEventListener("submit", evento => {
         evento.preventDefault();
-        if (!encontrado) return;
-        const anterior = leerVinculo();
-        const seleccion = opciones.filter(opcion => opcion.checked).map(opcion => opcion.value);
-        const vinculo = { codigo: tutor.codigo, permisos: seleccion };
-
-        try {
-            sessionStorage.setItem(clave(), JSON.stringify(vinculo));
-        } catch {
-            aviso.textContent = "No se pudieron guardar los permisos en este navegador.";
+        revisado = vinculosDemo.buscarCodigo(codigo.value.trim().toUpperCase());
+        if (!revisado) {
+            codigoInvalido();
             return;
         }
-
-        mostrar(vinculo);
-        aviso.textContent = anterior ? "Permisos actualizados." : "Tutor vinculado correctamente.";
-        tituloTutor.focus();
+        permisos.reset();
+        permisos.hidden = false;
+        nombreTutor.textContent = revisado.tutor.nombre;
+        nombreTutor.focus();
     });
 
-    desvincular.addEventListener("click", () => {
+    permisos.addEventListener("submit", evento => {
+        evento.preventDefault();
         try {
-            sessionStorage.removeItem(clave());
+            const actual = vinculosDemo.vinculoEstudiante();
+            const invitacion = actual || (revisado && vinculosDemo.buscarCodigo(revisado.codigo));
+            if (!invitacion) {
+                codigoInvalido();
+                return;
+            }
+            vinculosDemo.guardarVinculo(invitacion, datosAutorizados());
+            pintar();
+            aviso.textContent = actual ? "Permisos actualizados." : "Vinculación aceptada.";
+            nombreTutor.focus();
         } catch {
-            aviso.textContent = "No se pudo quitar el vínculo en este navegador.";
-            return;
+            aviso.textContent = "No se pudo guardar la vinculación en este navegador.";
         }
-        mostrar(null);
-        aviso.textContent = "Tutor desvinculado. Se retiraron los permisos.";
-        codigo.focus();
+    });
+    quitar.addEventListener("click", () => {
+        try {
+            vinculosDemo.desvincular();
+            pintar();
+            aviso.textContent = "Tutor desvinculado. Se retiró el acceso a tus datos.";
+            codigo.focus();
+        } catch {
+            aviso.textContent = "No se pudo quitar la vinculación en este navegador.";
+        }
     });
 })();
