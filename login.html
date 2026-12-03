@@ -175,6 +175,7 @@
     <form method="dialog"><button class="button" autofocus>Cerrar</button></form>
   </dialog>
 <script src="assets/scripts/cuentas-demo.js"></script>
+<script src="assets/scripts/ajustes-estudiante.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
 (() => {
@@ -236,6 +237,48 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    const verificacion = document.createElement("section");
+    verificacion.hidden = true;
+    verificacion.innerHTML = '<h2>Verificar acceso</h2><p>Este código se muestra aquí para la demostración.</p><p id="codigo-muestra"></p><form><label for="codigo-acceso">Código de un solo uso</label><input id="codigo-acceso" name="codigo" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"><button class="button" type="submit">Verificar código</button><button class="button outline" type="button">Generar un nuevo código</button></form><p role="status"></p>';
+    formulario.after(verificacion);
+    const reto = verificacion.querySelector("form");
+    const mensajeReto = verificacion.querySelector('[role="status"]');
+    let pendiente = null;
+    let codigoReto = "";
+    let vence = 0;
+
+    function completar(acceso) {
+        const { email, perfil, id, nombre } = acceso;
+        sessionStorage.setItem("studyflow:saludo:" + perfil, nombre);
+        sessionStorage.setItem("studyflow:cuenta-" + perfil, id);
+        sessionStorage.setItem("studyflow:correo-" + perfil, email);
+        location.assign("inicio-" + perfil + ".html");
+    }
+
+    function generarCodigo() {
+        if (!pendiente) return;
+        codigoReto = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
+        vence = Date.now() + 5 * 60 * 1000;
+        reto.reset();
+        verificacion.querySelector("#codigo-muestra").textContent = "Código de demostración: " + codigoReto;
+        mensajeReto.textContent = "";
+        reto.elements.codigo.focus();
+    }
+
+    reto.querySelector('[type="button"]').addEventListener("click", generarCodigo);
+    reto.addEventListener("submit", evento => {
+        evento.preventDefault();
+        if (!pendiente || Date.now() >= vence || reto.elements.codigo.value !== codigoReto) {
+            mensajeReto.textContent = "Código incorrecto o vencido. Revisa el código o genera uno nuevo.";
+            return;
+        }
+        const acceso = pendiente;
+        pendiente = null;
+        codigoReto = "";
+        ajustesEstudiante.guardar("dispositivo-verificado", true, acceso.id);
+        completar(acceso);
+    });
+
     formulario.addEventListener("submit", async (evento) => {
         evento.preventDefault();
         const correoValido = validar(correo);
@@ -251,7 +294,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const password = clave.value;
         const perfil = selectorPerfil.value;
         let cuenta = null;
-        let acceso = email === demo.correo && password === demo.clave;
+        let acceso = email === demo.correo && password === demo.clave
+            && (perfil !== "estudiante" || cuentasDemo.demoEstudianteDisponible());
         if (!acceso) {
             try {
                 cuenta = await cuentasDemo.verificar(email, password, perfil);
@@ -269,13 +313,16 @@ document.addEventListener("DOMContentLoaded", () => {
         clave.type = "password";
         mostrar.textContent = "Mostrar";
         clave.value = "";
-        try {
-            sessionStorage.setItem("studyflow:saludo:" + perfil, cuenta?.nombre || "");
-            sessionStorage.setItem("studyflow:cuenta-" + perfil, email);
-        } catch {
-            // El acceso de demostración sigue disponible sin almacenamiento.
+        const credencial = { email, perfil, id: cuenta?.id || email, nombre: cuenta?.nombre || "" };
+        if (perfil === "estudiante" && ajustesEstudiante.leer("verificacion", false, credencial.id)
+            && !ajustesEstudiante.leer("dispositivo-verificado", false, credencial.id)) {
+            pendiente = credencial;
+            formulario.hidden = true;
+            verificacion.hidden = false;
+            generarCodigo();
+            return;
         }
-        location.assign("inicio-" + perfil + ".html");
+        completar(credencial);
     });
 
     mostrar.addEventListener("click", () => {

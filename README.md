@@ -60,3 +60,5 @@ StudyFlow usa HTML, CSS y JavaScript vanilla. Sirve esta carpeta como sitio est�
 Las solicitudes, los mensajes, los enlaces de materiales, el horario de silencio y el perfil del tutor son datos locales de demostración. Los avisos se muestran en la campana del panel y la hora se calcula según el navegador.
 
 La vinculación es una demostración de navegador. Abre ambos perfiles desde la misma dirección en el mismo navegador para comprobar el intercambio local. El panel del tutor muestra una copia de los datos autorizados en el momento de aceptar o guardar los permisos.
+
+En **Estudiante → Configuración** también puedes probar el perfil académico, el cierre de ciclo, las preferencias de estudio, el silencio por días y la verificación simulada en dos pasos. El código de acceso se muestra en la página de demostración y caduca en cinco minutos.
