@@ -110,6 +110,8 @@
     const aviso = config.querySelector("#aviso-vinculacion");
     const quitar = config.querySelector("#desvincular-tutor");
     const confirmar = permisos.querySelector('button[type="submit"]');
+    const cancelar = config.querySelector("#cancelar-vinculacion");
+    const resumen = config.querySelector("#resumen-permisos-tutor");
     const opciones = [...permisos.querySelectorAll('input[type="checkbox"]')];
     let revisado = null;
 
@@ -123,6 +125,10 @@
         buscar.hidden = Boolean(vinculo);
         permisos.hidden = !vinculo;
         quitar.hidden = !vinculo;
+        cancelar.hidden = true;
+        resumen.hidden = !vinculo;
+        resumen.textContent = vinculo ? "Datos autorizados · "
+            + (Object.keys(vinculo.datos).map(categoria => vinculosDemo.permisos[categoria]).join(", ") || "Ninguno") : "";
         estado.textContent = vinculo ? "Tutor vinculado" : "Sin tutor vinculado";
         nombreTutor.textContent = vinculo?.tutor.nombre || "";
         confirmar.textContent = vinculo ? "Guardar permisos" : "Aceptar vinculación";
@@ -198,9 +204,12 @@
         }
         permisos.reset();
         permisos.hidden = false;
+        cancelar.hidden = false;
         nombreTutor.textContent = revisado.tutor.nombre;
         nombreTutor.focus();
     });
+
+    cancelar.addEventListener("click", () => { pintar(); codigo.focus(); });
 
     permisos.addEventListener("submit", evento => {
         evento.preventDefault();

@@ -226,18 +226,28 @@
         pintar();
     }
 
+    const diasSilencio = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+
     function configurarSilencio() {
         abrirVista("Horario de silencio", () => {
             cuerpo.append(crear("p", "Pausa los avisos en la campana durante el horario que elijas."));
             const formulario = crear("form");
-            formulario.innerHTML = '<label class="sf-sprint-opcion"><input name="activo" type="checkbox"> Activar horario de silencio</label><div class="sf-sprint-horario"><label>Desde<input name="inicio" type="time" required></label><label>Hasta<input name="fin" type="time" required></label></div><button type="submit">Guardar horario</button>';
+            formulario.innerHTML = '<label class="sf-sprint-opcion"><input name="activo" type="checkbox"> Activar horario de silencio</label><div class="sf-sprint-horario"><label>Desde<input name="inicio" type="time" required></label><label>Hasta<input name="fin" type="time" required></label></div><fieldset class="sf-silencio-dias"><legend>Días de inicio</legend></fieldset><button type="submit">Guardar horario</button>';
             const actual = leer("silencio", { activo: false, inicio: "22:00", fin: "07:00" });
             const { activo, inicio, fin } = formulario.elements;
+            const dias = formulario.querySelector("fieldset");
+            for (const [indice, nombre] of diasSilencio.entries()) {
+                const control = crear("input");
+                Object.assign(control, { type: "checkbox", name: "dia", value: indice, checked: !actual.dias || actual.dias.includes(indice) });
+                const etiqueta = crear("label");
+                etiqueta.append(control, " " + nombre);
+                dias.append(etiqueta);
+            }
             activo.checked = actual.activo;
             inicio.value = actual.inicio;
             fin.value = actual.fin;
             function actualizarCampos() {
-                inicio.disabled = fin.disabled = !activo.checked;
+                dias.disabled = inicio.disabled = fin.disabled = !activo.checked;
             }
             activo.addEventListener("change", actualizarCampos);
             actualizarCampos();
@@ -248,7 +258,12 @@
                     aviso.textContent = "Elige una hora de inicio y una de fin diferentes.";
                     return;
                 }
-                if (guardar("silencio", { activo: activo.checked, inicio: inicio.value, fin: fin.value })) {
+                const seleccion = new FormData(formulario).getAll("dia").map(Number);
+                if (activo.checked && !seleccion.length) {
+                    aviso.textContent = "Selecciona al menos un día para el horario de silencio.";
+                    return;
+                }
+                if (guardar("silencio", { activo: activo.checked, inicio: inicio.value, fin: fin.value, dias: activo.checked ? seleccion : actual.dias })) {
                     aviso.textContent = activo.checked ? "Horario de silencio guardado." : "Horario de silencio desactivado.";
                 }
             });
@@ -259,9 +274,10 @@
         const horario = leer("silencio", null);
         if (!horario?.activo) return false;
         const hora = [ahora.getHours(), ahora.getMinutes()].map(numero => String(numero).padStart(2, "0")).join(":");
-        return horario.inicio < horario.fin
-            ? hora >= horario.inicio && hora < horario.fin
-            : hora >= horario.inicio || hora < horario.fin;
+        const dia = ahora.getDay();
+        const activo = diaInicio => !horario.dias || horario.dias.includes(diaInicio);
+        if (horario.inicio < horario.fin) return activo(dia) && hora >= horario.inicio && hora < horario.fin;
+        return (activo(dia) && hora >= horario.inicio) || (activo((dia + 6) % 7) && hora < horario.fin);
     }
 
     function pintarRecordatorios() {
@@ -284,6 +300,7 @@
         const entradas = ordenar(proximos);
         if (!entradas.length) {
             recordatorios.append(crear("p", "No tienes compromisos próximos en los siguientes siete días."));
+            if (ajustesEstudiante.leer("ciclos", { archivo: [] }).archivo.length) return;
             recordatorios.append(crear("h3", "Ejemplos de recordatorios"));
             for (const entrada of ordenar([
                 { titulo: "Práctica de derivadas", fecha: fechaLocal(1), hora: "18:00", tipo: "Tarea" },
@@ -294,10 +311,20 @@
             }
             return;
         }
+        const retenidos = entradas.filter(entrada => {
+            const generado = new Date(momento(entrada).getTime() - 60 * 60 * 1000);
+            return generado <= ahora && enSilencio(generado);
+        });
+        const grupo = crear("section", undefined, "card");
+        if (retenidos.length) {
+            grupo.append(crear("h2", "Notificaciones agrupadas"),
+                crear("p", retenidos.length + " recordatorios retenidos durante el silencio."));
+            recordatorios.append(grupo);
+        }
         for (const entrada of entradas) {
             const item = fila(entrada.tipo + " · " + entrada.titulo, cuando(entrada));
             if (entrada.esActividad) item.append(boton("Ver actividad", () => abrirActividad(entrada.id), true));
-            recordatorios.append(item);
+            (retenidos.includes(entrada) ? grupo : recordatorios).append(item);
         }
     }
 
@@ -327,6 +354,8 @@
         }
         for (const tarjeta of lista.querySelectorAll("article")) {
             const curso = tarjeta.querySelector("h2").textContent;
+            const historial = ajustesEstudiante.leer("ciclos", { archivo: [] }).archivo;
+            tarjeta.hidden = historial.some(ciclo => ciclo.cursos.includes(curso)) && !cursos.includes(curso);
             const pendientes = actividades().filter(actividad => actividad.curso === curso && !actividad.completada);
             const vencidas = pendientes.filter(actividad => momento(actividad) < new Date()).length;
             const porEntregar = pendientes.length - vencidas;

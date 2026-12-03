@@ -238,7 +238,7 @@ function abrirPantallaTareas(pantalla) {
     }
 
     let tareaActual = tareas[2]?.id ?? tareas[0]?.id ?? null;
-    let criterio = "original";
+    let criterio = ajustesEstudiante.leer("preferencias", {}).orden || "original";
 
     function mostrarAviso(texto) {
         const aviso = document.getElementById("sf-aviso-tareas");
@@ -263,7 +263,7 @@ function abrirPantallaTareas(pantalla) {
     }
 
     function pintarDetalle() {
-        const tarea = tareas.find(t => t.id === tareaActual);
+        const tarea = tareas.find(t => t.id === tareaActual && ajustesEstudiante.registroActivo("tareas", t.id));
         const panel = document.getElementById("sf-detalle-tarea");
 
         panel.hidden = !tarea;
@@ -287,7 +287,7 @@ function abrirPantallaTareas(pantalla) {
     }
 
     function pintarTareas() {
-        const visibles = [...tareas];
+        const visibles = tareas.filter(tarea => ajustesEstudiante.registroActivo("tareas", tarea.id));
 
         const pesos = {
             Alta: 3,
@@ -343,12 +343,17 @@ function abrirPantallaTareas(pantalla) {
         }
 
         lista.replaceChildren(fragmento);
+        if (!visibles.some(tarea => tarea.id === tareaActual)) tareaActual = visibles[0]?.id;
         pintarDetalle();
     }
 
     
     document.getElementById("sf-boton-nueva-tarea")
         .addEventListener("click", () => {
+            if (!ajustesEstudiante.leer("ciclos", { activos: true }).activos) {
+                mostrarAviso("Registra un ciclo activo en Configuración antes de crear una actividad.");
+                return;
+            }
             abrirPantallaTareas("nueva");
         });
 
@@ -432,7 +437,13 @@ function abrirPantallaTareas(pantalla) {
         document.querySelector("#sf-detalle-titulo").focus();
     });
 
-    window.studyFlowActividades = () => tareas.map(tarea => ({ ...tarea }));
+    window.studyFlowActividades = () => tareas.filter(tarea => ajustesEstudiante.registroActivo("tareas", tarea.id))
+        .map(tarea => ({ ...tarea }));
+    document.addEventListener("studyflow:preferencias", evento => {
+        criterio = evento.detail.orden;
+        pintarTareas();
+    });
+    document.addEventListener("studyflow:ciclo", pintarTareas);
     pintarTareas();
 })();
 
@@ -680,7 +691,8 @@ function abrirPantallaCalendarios() {
         sesiones = [];
     }
 
-    window.studyFlowSesiones = () => sesiones.map(sesion => ({ ...sesion }));
+    window.studyFlowSesiones = () => sesiones.filter(sesion => ajustesEstudiante.registroActivo("sesiones", sesion.id))
+        .map(sesion => ({ ...sesion }));
     let sesionSeleccionadaId = null;
     let pantallaRegresoConflicto = "sf-cal-vista-programar";
 
@@ -727,7 +739,7 @@ function abrirPantallaCalendarios() {
 
         const ocupados = compromisos.concat(
             sesiones.filter(sesion => {
-                return sesion.id !== idExcluido;
+                return sesion.id !== idExcluido && ajustesEstudiante.registroActivo("sesiones", sesion.id);
             })
         );
 
@@ -863,7 +875,7 @@ function abrirPantallaCalendarios() {
 
         if (!plantilla) return;
 
-        for (const sesion of sesiones) {
+        for (const sesion of window.studyFlowSesiones()) {
             const indice = fechasSemana.indexOf(
                 sesion.fecha
             );
@@ -932,6 +944,11 @@ function abrirPantallaCalendarios() {
 
 
     botonProgramar.addEventListener("click", () => {
+        if (!ajustesEstudiante.leer("ciclos", { activos: true }).activos) {
+            alert("Registra un ciclo activo en Configuración antes de programar una sesión.");
+            return;
+        }
+        obtener("sf-cal-duracion").value = ajustesEstudiante.leer("preferencias", {}).duracion || "60";
 
         if (!obtener("sf-cal-fecha").value) {
             obtener("sf-cal-fecha").value = "2026-11-10";
