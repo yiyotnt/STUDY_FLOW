@@ -1,10 +1,11 @@
 (() => {
-    const dialogo = document.querySelector("#perfil-tutor");
+    const editor = document.querySelector("#perfil-tutor");
     const formulario = document.querySelector("#form-perfil-tutor");
     const archivo = document.querySelector("#foto-tutor");
     const bio = document.querySelector("#bio-tutor");
     const previa = document.querySelector("#vista-foto-tutor");
     const inicial = document.querySelector("#inicial-tutor");
+    const abrir = document.querySelector("#editar-perfil-tutor");
     const avatar = document.querySelector("#avatar-tutor");
     const descripcion = document.querySelector("#descripcion-tutor");
     const estado = document.querySelector("#estado-perfil-tutor");
@@ -37,25 +38,22 @@
     }
 
     function pintar(perfil) {
-        avatar.textContent = "T";
-        if (fotoValida(perfil.foto)) {
-            const imagen = document.createElement("img");
-            imagen.src = perfil.foto;
-            imagen.alt = "";
-            avatar.replaceChildren(imagen);
-        }
+        avatar.hidden = !fotoValida(perfil.foto);
+        if (avatar.hidden) avatar.removeAttribute("src");
+        else avatar.src = perfil.foto;
         descripcion.textContent = perfil.descripcion || "";
         descripcion.hidden = !descripcion.textContent;
     }
 
-    document.querySelector("#editar-perfil-tutor").addEventListener("click", () => {
+    abrir.addEventListener("click", () => {
         const perfil = leer();
         estado.textContent = "";
         formulario.reset();
         foto = fotoValida(perfil.foto) ? perfil.foto : "";
         bio.value = perfil.descripcion || "";
         vistaPrevia();
-        dialogo.showModal();
+        editor.hidden = false;
+        abrir.setAttribute("aria-expanded", "true");
         bio.focus();
     });
 
@@ -108,10 +106,12 @@
         vistaPrevia();
         estado.textContent = "Pulsa Guardar perfil para quitar la foto.";
     });
-    document.querySelector("#cerrar-perfil-tutor").addEventListener("click", () => dialogo.close());
-    dialogo.addEventListener("close", () => {
+    document.querySelector("#cerrar-perfil-tutor").addEventListener("click", () => {
         lectura++;
         guardar.disabled = false;
+        editor.hidden = true;
+        abrir.setAttribute("aria-expanded", "false");
+        abrir.focus();
     });
     formulario.addEventListener("submit", evento => {
         evento.preventDefault();

@@ -1,10 +1,17 @@
 (() => {
-    const dialogo = document.querySelector("#sprint-dialogo");
+    const vista = document.querySelector("#sprint-vista");
+    const menu = document.querySelector(".menu-panel");
+    const acciones = document.querySelector("#sprint-acciones");
     const cuerpo = document.querySelector("#sprint-contenido");
     const titulo = document.querySelector("#sprint-titulo");
     const aviso = document.querySelector("#sprint-aviso");
-    const recordatorios = document.querySelector("#recordatorios-estudiante");
-    const tutor = "Nicolás Ibanco";
+    function nombreTutor() {
+        try {
+            return vinculosDemo.vinculoEstudiante()?.tutor.nombre || "Nicolás Ibanco";
+        } catch {
+            return "Nicolás Ibanco";
+        }
+    }
     const fechaLarga = new Intl.DateTimeFormat("es-PE", {
         weekday: "short", day: "numeric", month: "short"
     });
@@ -19,7 +26,7 @@
     const tutoriales = [
         { titulo: "Registra una actividad", pasos: ["Abre Tareas desde el menú del panel.", "Elige Nueva actividad y selecciona Tarea o Evaluación.", "Completa el curso, el título, la fecha y la hora de entrega. Guarda la actividad."] },
         { titulo: "Organiza una sesión de estudio", pasos: ["Abre Calendarios.", "Selecciona Programar sesión y elige curso, fecha, hora y duración.", "Revisa si hay cruces de horario antes de confirmar."] },
-        { titulo: "Conecta con tu tutor", pasos: ["Abre Tutoría e introduce el código de invitación de tu tutor.", "Verifica el nombre y marca los datos que quieras compartir.", "Pulsa Vincular tutor. Puedes cambiar los permisos desde Tutoría."] }
+        { titulo: "Conecta con tu tutor", pasos: ["Abre Configuración y busca Vinculación con tutor.", "Verifica el nombre y marca los datos que quieras compartir.", "Pulsa Aceptar vinculación. Puedes cambiar los permisos en esta misma sección."] }
     ];
 
     function cuenta() {
@@ -82,18 +89,27 @@
     }
 
     function abrirActividad(id) {
-        if (dialogo.open) dialogo.close();
-        const notificaciones = document.querySelector("#notificaciones");
-        if (notificaciones.open) notificaciones.close();
+        vista.hidden = true;
         document.dispatchEvent(new CustomEvent("studyflow:actividad", { detail: id }));
     }
 
-    function abrirVista(nombre, renderizar) {
+    function volverInicio() {
+        menu.querySelector('[data-vista="Inicio"]').click();
+    }
+
+    function abrirVista(nombre, renderizar, volver = volverInicio) {
+        const paneles = [".resumen", ".columns", "#vista-mis-cursos", "#vista-registrar-curso",
+            "#vista-tutoria", "#vista-configuracion"];
+        for (const selector of paneles) document.querySelector(selector).hidden = true;
+        ocultarPantallasTareas();
+        ocultarPantallaCalendarios();
         titulo.textContent = nombre;
         cuerpo.replaceChildren();
+        acciones.replaceChildren();
+        if (volver) acciones.append(boton("Volver", volver, true));
         aviso.textContent = "";
+        vista.hidden = false;
         renderizar();
-        if (!dialogo.open) dialogo.showModal();
         titulo.focus();
     }
 
@@ -104,6 +120,7 @@
     }
 
     function mensajes() {
+        const tutor = nombreTutor();
         abrirVista("Mensajes con tu tutor", () => {
             cuerpo.append(crear("p", "Conversación de demostración con " + tutor + "."));
             const historial = crear("div", undefined, "sf-sprint-chat");
@@ -184,7 +201,7 @@
                 const vinculos = { ...leer("materiales", {}), [id]: new FormData(formulario).getAll("material") };
                 if (guardar("materiales", vinculos)) aviso.textContent = "Materiales de la actividad actualizados.";
             });
-        });
+        }, () => abrirActividad(id));
     }
 
     function tutorial() {
@@ -235,7 +252,7 @@
                     aviso.textContent = activo.checked ? "Horario de silencio guardado." : "Horario de silencio desactivado.";
                 }
             });
-        });
+        }, () => document.querySelector("#abrir-configuracion").click());
     }
 
     function enSilencio(ahora) {
@@ -247,8 +264,9 @@
             : hora >= horario.inicio || hora < horario.fin;
     }
 
-    function mostrarRecordatorios() {
-        recordatorios.replaceChildren();
+    function pintarRecordatorios() {
+        const recordatorios = crear("div", undefined, "sf-recordatorios");
+        cuerpo.append(recordatorios);
         const ahora = new Date();
         if (enSilencio(ahora)) {
             recordatorios.append(crear("p", "El horario de silencio está activo. Puedes consultar tus compromisos en Tareas o Calendarios."));
@@ -293,7 +311,7 @@
                 item.append(boton("Ver detalle", () => abrirActividad(entrada.id), true));
                 cuerpo.append(item);
             }
-        });
+        }, () => menu.querySelector(`[data-vista="Mis cursos"]`).click());
     }
 
     function prepararCursos() {
@@ -326,6 +344,16 @@
     for (const control of document.querySelectorAll("[data-sprint]")) {
         control.addEventListener("click", () => vistas[control.dataset.sprint]());
     }
-    document.querySelector("#abrir-notificaciones").addEventListener("click", mostrarRecordatorios);
+    document.querySelector("#abrir-notificaciones").addEventListener("click", () => {
+        menu.querySelector('[aria-current="page"]')?.removeAttribute("aria-current");
+        abrirVista("Notificaciones", pintarRecordatorios);
+    });
+    menu.addEventListener("click", evento => {
+        if (!evento.target.closest("button") || vista.hidden) return;
+        vista.hidden = true;
+        document.querySelector(".resumen").hidden = false;
+        document.querySelector(".columns").hidden = false;
+    }, true);
+    document.addEventListener("studyflow:actividad", () => { vista.hidden = true; });
     document.querySelector('.menu-panel [data-vista="Mis cursos"]').addEventListener("click", prepararCursos);
 })();
