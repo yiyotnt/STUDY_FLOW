@@ -5,13 +5,8 @@
     const cuerpo = document.querySelector("#sprint-contenido");
     const titulo = document.querySelector("#sprint-titulo");
     const aviso = document.querySelector("#sprint-aviso");
-    function nombreTutor() {
-        try {
-            return vinculosDemo.vinculoEstudiante()?.tutor.nombre || "Nicolás Ibanco";
-        } catch {
-            return "Nicolás Ibanco";
-        }
-    }
+    const borradoresMensajes = new Map();
+    const tutorDemo = { id: "demo", nombre: "Nicolás Ibanco", rol: "Tutor de demostración" };
     const fechaLarga = new Intl.DateTimeFormat("es-PE", {
         weekday: "short", day: "numeric", month: "short"
     });
@@ -120,36 +115,177 @@
     }
 
     function mensajes() {
-        const tutor = nombreTutor();
-        abrirVista("Mensajes con tu tutor", () => {
-            cuerpo.append(crear("p", "Conversación de demostración con " + tutor + "."));
-            const historial = crear("div", undefined, "sf-sprint-chat");
+        let vinculado = null;
+        try {
+            vinculado = vinculosDemo.vinculoEstudiante()?.tutor;
+        } catch {
+            // El chat de demostración sigue disponible.
+        }
+
+        function leerHistorial(contacto) {
+            const anterior = contacto === tutorDemo ? leer("mensajes", []) : [];
+            return leer("mensajes-tutor:" + contacto.id, anterior);
+        }
+
+        const contactos = vinculado ? [{ ...vinculado, rol: "Tutor vinculado" }] : [tutorDemo];
+        if (vinculado && leerHistorial(tutorDemo).length) contactos.push(tutorDemo);
+        let seleccionado = contactos[0];
+
+        abrirVista("Mensajes", () => {
+            const introduccion = crear("p", "Consulta tu historial y conversa con tu tutor.");
+            const distribucion = crear("div", undefined, "sf-mensajes");
+            const lateral = crear("section", undefined, "card sf-mensajes-lateral");
+            lateral.setAttribute("aria-labelledby", "conversaciones-titulo");
+            const tituloLista = crear("h2", "Conversaciones");
+            tituloLista.id = "conversaciones-titulo";
+            const etiqueta = crear("label", "Buscar tutor");
+            etiqueta.htmlFor = "buscar-tutor-mensajes";
+            const filtro = crear("input");
+            Object.assign(filtro, { id: etiqueta.htmlFor, type: "search", placeholder: "Buscar por nombre", autocomplete: "off" });
+            const limpiar = boton("Limpiar", () => {
+                filtro.value = "";
+                actualizarFiltro();
+                filtro.focus();
+            }, true);
+            limpiar.hidden = true;
+            const busqueda = crear("div", undefined, "sf-mensajes-busqueda");
+            busqueda.append(filtro, limpiar);
+            const lista = crear("ul", undefined, "sf-mensajes-lista");
+            const resultado = crear("p", undefined, "sf-mensajes-estado");
+            resultado.setAttribute("role", "status");
+            lateral.append(tituloLista, etiqueta, busqueda, lista, resultado);
+
+            const chat = crear("section", undefined, "card sf-mensajes-chat");
+            chat.setAttribute("aria-labelledby", "conversacion-titulo");
+            const cabecera = crear("div", undefined, "sf-mensajes-cabecera");
+            const contactoTitulo = crear("h2");
+            contactoTitulo.id = "conversacion-titulo";
+            contactoTitulo.tabIndex = -1;
+            const contactoRol = crear("p");
+            cabecera.append(contactoTitulo, contactoRol);
+            const historial = crear("div", undefined, "sf-mensajes-historial");
             historial.setAttribute("role", "log");
-            historial.setAttribute("aria-label", "Conversación");
-            const mensajesGuardados = leer("mensajes", []);
-            for (const mensaje of mensajesGuardados) {
-                historial.append(fila("Tú", mensaje.texto), fila(tutor + " · Respuesta simulada", mensaje.respuesta));
-            }
-            if (mensajesGuardados.length === 0) historial.append(crear("p", "Todavía no hay mensajes."));
+            historial.setAttribute("aria-label", "Historial de mensajes");
+            historial.setAttribute("tabindex", "0");
+
             const formulario = crear("form");
-            formulario.innerHTML = '<label for="mensaje-tutor">Tu mensaje</label><textarea id="mensaje-tutor" name="mensaje" rows="3" maxlength="500" required></textarea><button type="submit">Enviar mensaje</button>';
-            cuerpo.append(historial, formulario);
-            historial.scrollTop = historial.scrollHeight;
+            formulario.innerHTML = '<label for="mensaje-tutor">Tu mensaje</label><div class="sf-mensajes-envio"><textarea id="mensaje-tutor" name="mensaje" rows="2" maxlength="500" placeholder="Escribe un mensaje…" aria-describedby="ayuda-mensaje-tutor" required></textarea><button type="submit" disabled>Enviar</button></div><p id="ayuda-mensaje-tutor">Demo · Las respuestas son simuladas. Para enviar, escribe al menos un carácter.</p>';
+            const campo = formulario.elements.mensaje;
+            const enviar = formulario.querySelector("button");
+            const confirmacion = crear("p", undefined, "sf-mensajes-estado");
+            confirmacion.setAttribute("role", "status");
+            formulario.append(confirmacion);
+            chat.append(cabecera, historial, formulario);
+            distribucion.append(lateral, chat);
+            cuerpo.append(introduccion, distribucion);
+
+            const opciones = contactos.map(contacto => {
+                const item = crear("li");
+                const opcion = crear("button", undefined, "sf-mensajes-contacto");
+                opcion.type = "button";
+                const iniciales = contacto.nombre.trim().split(/\s+/).slice(0, 2).map(parte => parte[0]).join("").toUpperCase();
+                const avatar = crear("span", iniciales, "sf-mensajes-avatar");
+                avatar.setAttribute("aria-hidden", "true");
+                const informacion = crear("span");
+                const activa = crear("small", "Conversación abierta");
+                informacion.append(crear("strong", contacto.nombre), crear("small", contacto.rol), activa);
+                opcion.append(avatar, informacion);
+                opcion.addEventListener("click", () => {
+                    seleccionado = contacto;
+                    pintarContacto();
+                    contactoTitulo.focus();
+                });
+                item.append(opcion);
+                lista.append(item);
+                return { contacto, item, opcion, activa };
+            });
+
+            function actualizarFiltro() {
+                const consulta = normalizar(filtro.value.trim());
+                for (const { contacto, item } of opciones) {
+                    item.hidden = !normalizar(contacto.nombre).includes(consulta);
+                }
+                limpiar.hidden = !filtro.value;
+                const visibles = opciones.filter(({ item }) => !item.hidden).length;
+                resultado.textContent = consulta && !visibles
+                    ? "No encontramos tutores. Prueba otro nombre o limpia la búsqueda."
+                    : consulta ? (visibles === 1 ? "1 conversación" : visibles + " conversaciones") : "";
+            }
+
+            function burbuja(remitente, mensaje, clase, instante) {
+                const entrada = crear("article", undefined, "sf-mensajes-burbuja " + clase);
+                entrada.append(crear("strong", remitente));
+                if (instante) {
+                    const fecha = new Date(instante);
+                    if (Number.isFinite(fecha.getTime())) {
+                        const hora = crear("time", fecha.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" }));
+                        hora.dateTime = fecha.toISOString();
+                        entrada.append(hora);
+                    }
+                }
+                entrada.append(crear("p", mensaje));
+                return entrada;
+            }
+
+            function agregarPar(mensaje) {
+                historial.append(burbuja("Tú", mensaje.texto, "sf-mensaje-propio", mensaje.fecha),
+                    burbuja(seleccionado.nombre + " · Respuesta simulada", mensaje.respuesta, "sf-mensaje-tutor", mensaje.fecha));
+            }
+
+            function claveBorrador() {
+                return cuenta() + ":" + seleccionado.id;
+            }
+
+            function pintarContacto() {
+                for (const { contacto, opcion, activa } of opciones) {
+                    const abierto = contacto === seleccionado;
+                    opcion.setAttribute("aria-pressed", String(abierto));
+                    activa.hidden = !abierto;
+                }
+                contactoTitulo.textContent = seleccionado.nombre;
+                contactoRol.textContent = seleccionado.rol;
+                historial.replaceChildren();
+                const guardados = leerHistorial(seleccionado);
+                for (const mensaje of guardados) agregarPar(mensaje);
+                if (!guardados.length) historial.append(crear("p", "Todavía no hay mensajes. Escribe el primero.", "sf-mensajes-vacio"));
+                historial.scrollTop = historial.scrollHeight;
+                campo.value = borradoresMensajes.get(claveBorrador()) || "";
+                enviar.disabled = !campo.value.trim();
+                confirmacion.textContent = "";
+                aviso.textContent = "";
+            }
+
+            filtro.addEventListener("input", actualizarFiltro);
+            campo.addEventListener("input", () => {
+                borradoresMensajes.set(claveBorrador(), campo.value);
+                enviar.disabled = !campo.value.trim();
+                confirmacion.textContent = "";
+                aviso.textContent = "";
+            });
             formulario.addEventListener("submit", evento => {
                 evento.preventDefault();
-                const texto = formulario.elements.mensaje.value.trim();
-                if (!texto) {
-                    aviso.textContent = "Escribe un mensaje antes de enviarlo.";
+                const texto = campo.value.trim();
+                if (!texto) return;
+                const nuevos = leerHistorial(seleccionado);
+                const mensaje = {
+                    texto, fecha: new Date().toISOString(),
+                    respuesta: "Recibí tu mensaje. Anota tus dudas y podremos revisarlas en la próxima tutoría."
+                };
+                if (!guardar("mensajes-tutor:" + seleccionado.id, [...nuevos, mensaje])) {
+                    confirmacion.textContent = "Tu texto sigue en el cuadro. Intenta enviarlo otra vez.";
                     return;
                 }
-                const respuesta = "Recibí tu mensaje. Anota tus dudas y podremos revisarlas en la próxima tutoría.";
-                if (guardar("mensajes", [...leer("mensajes", []), { texto, respuesta }])) {
-                    mensajes();
-                    aviso.textContent = "Mensaje enviado. Ya puedes leer la respuesta simulada.";
-                    cuerpo.querySelector("textarea").focus();
-                }
+                historial.querySelector(".sf-mensajes-vacio")?.remove();
+                agregarPar(mensaje);
+                historial.scrollTop = historial.scrollHeight;
+                borradoresMensajes.delete(claveBorrador());
+                campo.value = "";
+                enviar.disabled = true;
+                confirmacion.textContent = "Mensaje enviado. Ya puedes leer la respuesta simulada.";
+                campo.focus();
             });
-        });
+            pintarContacto();
+        }, null);
     }
 
     function fichaMaterial(material) {
@@ -221,7 +357,7 @@
                 const pasos = crear("ol");
                 for (const paso of guia.pasos) pasos.append(crear("li", paso));
                 cuerpo.append(selector, pasos);
-            });
+            }, null);
         }
         pintar();
     }
