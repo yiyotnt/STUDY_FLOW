@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="es">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>
+   Tutorías | StudyFlow
+  </title>
+  <link href="assets/styles/styles.css?v=2" rel="stylesheet"/>
+  <link href="assets/styles/panel.css" rel="stylesheet"/>
+  <link href="assets/styles/panel-tutor.css" rel="stylesheet"/>
+  <link href="assets/styles/panel-header.css" rel="stylesheet"/>
+  <link href="assets/styles/tutor.css" rel="stylesheet"/>
+  <script defer="" src="assets/scripts/vinculos-demo.js">
+  </script>
+  <script defer="" src="assets/scripts/tutor.js">
+  </script>
+ </head>
+ <body data-page="tutorias" data-perfil="tutor">
+  <a class="skip-link" href="#main">
+   Saltar al contenido
+  </a>
+  <header class="encabezado-panel">
+   <div class="barra">
+    <a href="index.html">
+     <img alt="StudyFlow" class="logo" src="assets/img/logo.png"/>
+    </a>
+    <form class="buscar" id="global-search">
+     <span aria-hidden="true">
+      ⌕
+     </span>
+     <input aria-label="Buscar estudiantes, tareas o recursos" id="buscar" placeholder="Buscar estudiantes, tareas o recursos…" type="search"/>
+     <button aria-label="Buscar" class="search-button" type="submit">
+      Buscar
+     </button>
+    </form>
+    <div class="cuenta">
+     <button aria-label="Notificaciones" class="boton-notificaciones" data-action="notifications" type="button">
+      <span aria-hidden="true" class="campana">
+      </span>
+     </button>
+     <button aria-label="Cerrar sesión" class="account-button" data-action="logout" type="button">
+      <b id="header-initial">
+       T
+      </b>
+      Tutor
+     </button>
+    </div>
+   </div>
+   <nav aria-label="Menú del panel" class="menu-panel">
+    <a href="inicio-tutor.html">
+     Inicio
+    </a>
+    <a href="mis-estudiantes-tutor.html">
+     Mis estudiantes
+    </a>
+    <a aria-current="page" href="tutorias-tutor.html">
+     Tutorías
+    </a>
+    <a href="recursos-tutor.html">
+     Recursos
+    </a>
+    <a href="reportes-tutor.html">
+     Reportes
+    </a>
+    <a href="mensajes-tutor.html">
+     Mensajes
+    </a>
+    <a href="ayuda-tutor.html">
+     Ayuda / Tutorial
+    </a>
+    <a href="configuracion-tutor.html">
+     Configuración
+    </a>
+   </nav>
+  </header>
+  <div class="estructura">
+   <main class="panel-inicio tf-main" id="main">
+    <div aria-live="polite" hidden="" id="notice" role="status">
+    </div>
+    <div class="page-heading">
+     <div>
+      <h1>
+       Tutorías
+      </h1>
+      <p>
+       Organiza tus horarios, solicitudes, sesiones y compromisos.
+      </p>
+     </div>
+    </div>
+    <div aria-label="Secciones de tutorías" class="subnav">
+     <button class="secondary" data-action="tab" data-tab="disponibilidad" type="button">
+      Disponibilidad
+     </button>
+     <button class="secondary" data-action="tab" data-tab="solicitudes" type="button">
+      Solicitudes
+     </button>
+     <button class="secondary" data-action="tab" data-tab="agenda" type="button">
+      Agenda semanal
+     </button>
+     <button class="secondary" data-action="tab" data-tab="acuerdos" type="button">
+      Acuerdos
+     </button>
+    </div>
+    <div data-panel="disponibilidad">
+     <section class="card tf-card">
+      <h2>
+       Horario semanal
+      </h2>
+      <p>
+       Hora de Lima (UTC−5) · Los bloques se repiten cada semana.
+      </p>
+      <button class="" data-action="new-block" type="button">
+       + Agregar bloque
+      </button>
+      <div class="table-scroll">
+       <table>
+        <thead>
+         <tr>
+          <th scope="col">
+           Día
+          </th>
+          <th scope="col">
+           Hora de inicio
+          </th>
+          <th scope="col">
+           Hora de fin
+          </th>
+          <th scope="col">
+           Acciones
+          </th>
+         </tr>
+        </thead>
+        <tbody id="block-rows">
+        </tbody>
+       </table>
+      </div>
+     </section>
+    </div>
+    <div data-panel="solicitudes" hidden="">
+     <section class="card tf-card">
+      <h2>
+       Bandeja de solicitudes
+      </h2>
+      <p>
+       Solicitudes enviadas por tus estudiantes asignados.
+      </p>
+      <p id="request-count">
+      </p>
+      <div id="request-list">
+      </div>
+     </section>
+    </div>
+    <div data-panel="agenda" hidden="">
+     <section class="card tf-card">
+      <h2>
+       Agenda de tutorías
+      </h2>
+      <p>
+       Organiza tu semana y consulta las sesiones confirmadas.
+      </p>
+      <div class="actions week-controls">
+       <button aria-label="Semana anterior" class="secondary" data-action="prev-week" type="button">
+        ‹
+       </button>
+       <strong id="week-label">
+       </strong>
+       <button aria-label="Semana siguiente" class="secondary" data-action="next-week" type="button">
+        ›
+       </button>
+       <button class="secondary" data-action="today-week" type="button">
+        Volver a la semana actual
+       </button>
+       <button class="" data-action="new-session" type="button">
+        + Reservar tutoría
+       </button>
+      </div>
+      <p id="week-count">
+      </p>
+      <div class="week" id="week-grid">
+      </div>
+     </section>
+    </div>
+    <div data-panel="acuerdos" hidden="">
+     <section class="card tf-card">
+      <h2>
+       Seguimiento de compromisos
+      </h2>
+      <p>
+       Consulta acuerdos pendientes, en curso y completados.
+      </p>
+      <button class="" data-action="new-agreement" type="button">
+       + Registrar acuerdo
+      </button>
+      <div class="table-scroll">
+       <table>
+        <thead>
+         <tr>
+          <th scope="col">
+           Compromiso
+          </th>
+          <th scope="col">
+           Estudiante
+          </th>
+          <th scope="col">
+           Vence
+          </th>
+          <th scope="col">
+           Estado
+          </th>
+          <th scope="col">
+           Acciones
+          </th>
+         </tr>
+        </thead>
+        <tbody id="agreement-rows">
+        </tbody>
+       </table>
+      </div>
+     </section>
+    </div>
+    <dialog aria-labelledby="block-form-dialog-title" class="tf-dialog" id="block-form-dialog">
+     <div class="dialog-head">
+      <h2 id="block-form-dialog-title">
+       Configurar bloque
+      </h2>
+      <button aria-label="Cerrar" class="secondary" data-action="close-form" type="button">
+       ×
+      </button>
+     </div>
+     <form class="tf-form" id="block-form">
+      <label>
+       Día de la semana
+       <select name="day">
+        <option>
+         Lunes
+        </option>
+        <option>
+         Martes
+        </option>
+        <option>
+         Miércoles
+        </option>
+        <option>
+         Jueves
+        </option>
+        <option>
+         Viernes
+        </option>
+        <option>
+         Sábado
+        </option>
+        <option>
+         Domingo
+        </option>
+       </select>
+      </label>
+      <div class="form-grid">
+       <label>
+        Inicio
+        <input name="start" required="" type="time"/>
+       </label>
+       <label>
+        Fin
+        <input name="end" required="" type="time"/>
+       </label>
+      </div>
+      <div class="actions">
+       <button class="secondary" data-action="close-form" type="button">
+        Cancelar
+       </button>
+       <button type="submit">
+        Guardar bloque
+       </button>
+      </div>
+     </form>
+    </dialog>
+    <dialog aria-labelledby="session-form-dialog-title" class="tf-dialog" id="session-form-dialog">
+     <div class="dialog-head">
+      <h2 id="session-form-dialog-title">
+       Reservar tutoría
+      </h2>
+      <button aria-label="Cerrar" class="secondary" data-action="close-form" type="button">
+       ×
+      </button>
+     </div>
+     <form class="tf-form" id="session-form">
+      <label>
+       Estudiante
+       <select class="student-select" name="student" required="">
+       </select>
+      </label>
+      <label>
+       Fecha
+       <input name="date" required="" type="date"/>
+      </label>
+      <div class="form-grid">
+       <label>
+        Inicio
+        <input name="start" required="" type="time"/>
+       </label>
+       <label>
+        Fin
+        <input name="end" required="" type="time"/>
+       </label>
+      </div>
+      <label>
+       Motivo
+       <input maxlength="160" name="reason" required="" type="text"/>
+      </label>
+      <div class="actions">
+       <button class="secondary" data-action="close-form" type="button">
+        Cancelar
+       </button>
+       <button type="submit">
+        Reservar tutoría
+       </button>
+      </div>
+     </form>
+    </dialog>
+    <dialog aria-labelledby="agreement-form-dialog-title" class="tf-dialog" id="agreement-form-dialog">
+     <div class="dialog-head">
+      <h2 id="agreement-form-dialog-title">
+       Nuevo acuerdo
+      </h2>
+      <button aria-label="Cerrar" class="secondary" data-action="close-form" type="button">
+       ×
+      </button>
+     </div>
+     <form class="tf-form" id="agreement-form">
+      <label>
+       Sesión confirmada
+       <select id="agreement-session" name="session" required="">
+       </select>
+      </label>
+      <label>
+       Compromiso
+       <textarea maxlength="220" name="title" required=""></textarea>
+      </label>
+      <label>
+       Responsable
+       <input maxlength="100" name="owner" required="" type="text"/>
+      </label>
+      <label>
+       Fecha límite
+       <input name="due" required="" type="date"/>
+      </label>
+      <label>
+       Estado inicial
+       <select name="status">
+        <option>
+         Pendiente
+        </option>
+        <option>
+         En curso
+        </option>
+        <option>
+         Completado
+        </option>
+       </select>
+      </label>
+      <label>
+       Seguimiento
+       <textarea maxlength="500" name="note"></textarea>
+      </label>
+      <div class="actions">
+       <button class="secondary" data-action="close-form" type="button">
+        Cancelar
+       </button>
+       <button type="submit">
+        Registrar acuerdo
+       </button>
+      </div>
+     </form>
+    </dialog>
+    <dialog aria-labelledby="agreement-detail-title" class="tf-dialog" id="agreement-detail">
+     <div class="dialog-head">
+      <h2 id="agreement-detail-title">
+       Detalle del acuerdo
+      </h2>
+      <button aria-label="Cerrar" class="secondary" data-action="close-form" type="button">
+       ×
+      </button>
+     </div>
+     <div id="agreement-detail-body">
+     </div>
+     <label>
+      Estado
+      <select id="agreement-status">
+       <option>
+        Pendiente
+       </option>
+       <option>
+        En curso
+       </option>
+       <option>
+        Completado
+       </option>
+      </select>
+     </label>
+     <div class="actions">
+      <button class="secondary" data-action="close-form" type="button">
+       Volver a acuerdos
+      </button>
+      <button class="" data-action="save-agreement-status" type="button">
+       Guardar estado
+      </button>
+     </div>
+    </dialog>
+    <p class="demo-note">
+     StudyFlow · Prototipo frontend · Datos de demostración y almacenamiento local.
+    </p>
+   </main>
+  </div>
+  <footer class="sf-footer">
+   <div class="sf-footer-grid">
+    <a class="sf-brand" href="index.html#inicio">
+     <img alt="StudyFlow" class="logo" src="assets/img/logo.png">
+     </img>
+    </a>
+    <section aria-labelledby="sf-producto">
+     <h2 id="sf-producto">
+      Producto
+     </h2>
+     <details>
+      <summary>
+       Funcionalidades
+      </summary>
+      <p>
+       Organiza tus cursos, consulta las próximas entregas y marca las tareas que ya terminaste.
+      </p>
+     </details>
+     <details>
+      <summary>
+       Precios
+      </summary>
+      <p>
+       <strong>
+        Gratis · S/ 0 al mes
+       </strong>
+       <br/>
+       Hasta tres cursos y un calendario.
+      </p>
+      <p>
+       <strong>
+        Plus · S/ 15 al mes
+       </strong>
+       <br/>
+       Cursos ilimitados y recordatorios personalizados.
+      </p>
+      <p>
+       <small>
+        Precios de ejemplo.
+       </small>
+      </p>
+     </details>
+    </section>
+    <section aria-labelledby="sf-recursos">
+     <h2 id="sf-recursos">
+      Recursos
+     </h2>
+     <details>
+      <summary>
+       Centro de ayuda
+      </summary>
+      <p>
+       <strong>
+        ¿Cómo creo un curso?
+       </strong>
+       <br/>
+       En tu panel, selecciona «Nuevo curso» y escribe su nombre.
+      </p>
+      <p>
+       <strong>
+        ¿Cómo completo una tarea?
+       </strong>
+       <br/>
+       Abre el curso y marca la casilla junto a la tarea.
+      </p>
+     </details>
+     <details>
+      <summary>
+       Contactos
+      </summary>
+      <p>
+       <strong>
+        Teléfono
+       </strong>
+       <br/>
+       +1 (202) 555-0147
+      </p>
+      <p>
+       <strong>
+        Correo
+       </strong>
+       <br/>
+       soporte@studyflow.example
+      </p>
+      <p>
+       <strong>
+        Horario
+       </strong>
+       <br/>
+       Lunes a viernes, de 9 a. m. a 6 p. m.
+      </p>
+      <p>
+       <small>
+        Datos de contacto ficticios.
+       </small>
+      </p>
+     </details>
+    </section>
+    <section aria-labelledby="sf-empresa">
+     <h2 id="sf-empresa">
+      Empresa
+     </h2>
+     <details>
+      <summary>
+       Sobre nosotros
+      </summary>
+      <p>
+       StudyFlow ayuda a estudiantes a reunir sus cursos, tareas y fechas de entrega en un solo lugar.
+      </p>
+     </details>
+     <details>
+      <summary>
+       Política de privacidad
+      </summary>
+      <p>
+       <strong>
+        Datos que utilizamos.
+       </strong>
+       Los datos de una cuenta pueden incluir tu nombre, correo, cursos, tareas y preferencias.
+      </p>
+      <p>
+       <strong>
+        Para qué los utilizamos.
+       </strong>
+       Para administrar tu cuenta, guardar tus tareas, enviarte los recordatorios que configures y responder tus consultas.
+      </p>
+      <p>
+       <strong>
+        Conservación y solicitudes.
+       </strong>
+       Conservamos los datos durante el tiempo necesario para prestar el servicio. Puedes solicitar acceso, corrección o eliminación escribiendo a privacidad@studyflow.example.
+      </p>
+      <p>
+       <small>
+        Texto de ejemplo para StudyFlow.
+       </small>
+      </p>
+     </details>
+     <details>
+      <summary>
+       Términos y condiciones
+      </summary>
+      <p>
+       <strong>
+        Uso del servicio.
+       </strong>
+       StudyFlow permite organizar cursos y tareas. Al usar el servicio, aceptas estos términos y te comprometes a respetar los derechos de otras personas.
+      </p>
+      <p>
+       <strong>
+        Cuenta y contenido.
+       </strong>
+       Protege tus credenciales. Conservas los derechos sobre el contenido que subes y autorizas a StudyFlow a almacenarlo y mostrarlo para prestar el servicio.
+      </p>
+      <p>
+       <strong>
+        Uso permitido.
+       </strong>
+       Queda prohibido acceder a cuentas ajenas, difundir contenido ilegal o interferir con el funcionamiento del servicio.
+      </p>
+      <p>
+       <strong>
+        Planes y consultas.
+       </strong>
+       Si contratas un plan de pago, verás el precio, la frecuencia de cobro y las condiciones de cancelación antes de confirmar. Para consultas, escribe a soporte@studyflow.example.
+      </p>
+      <p>
+       <small>
+        Texto de ejemplo para StudyFlow.
+       </small>
+      </p>
+     </details>
+    </section>
+    <section aria-labelledby="sf-redes">
+     <h2 id="sf-redes">
+      Síguenos en
+     </h2>
+     <details>
+      <summary>
+       Facebook
+       <span class="sf-handle">
+        @StudyFlowComunidadDemo
+       </span>
+      </summary>
+      <p>
+       StudyFlow Comunidad comparte ideas de organización y novedades del producto.
+      </p>
+      <p>
+       <small>
+        Perfil ficticio.
+       </small>
+      </p>
+     </details>
+     <details>
+      <summary>
+       Instagram
+       <span class="sf-handle">
+        @studyflow.demo
+       </span>
+      </summary>
+      <p>
+       Consejos de estudio, calendarios y rutinas para organizar tu semana.
+      </p>
+      <p>
+       <small>
+        Perfil ficticio.
+       </small>
+      </p>
+     </details>
+     <details>
+      <summary>
+       Correo
+       <span class="sf-handle">
+        soporte@studyflow.example
+       </span>
+      </summary>
+      <p>
+       Equipo de soporte de StudyFlow. Atención para consultas, sugerencias y problemas con la cuenta.
+      </p>
+      <p>
+       <small>
+        Dirección ficticia.
+       </small>
+      </p>
+     </details>
+    </section>
+   </div>
+   <p class="sf-copyright">
+    © 2026 StudyFlow. Todos los derechos reservados.
+   </p>
+  </footer>
+  <dialog aria-labelledby="confirm-dialog-title" class="tf-dialog" id="confirm-dialog">
+   <div class="dialog-head">
+    <h2 id="confirm-dialog-title">
+     Confirmar acción
+    </h2>
+    <button aria-label="Cerrar" class="secondary" data-action="close-form" type="button">
+     ×
+    </button>
+   </div>
+   <p id="confirm-text">
+   </p>
+   <div class="actions">
+    <button class="secondary" id="confirm-no" type="button">
+     Cancelar
+    </button>
+    <button id="confirm-yes" type="button">
+     Confirmar
+    </button>
+   </div>
+  </dialog>
+  <dialog aria-labelledby="notifications-dialog-title" class="tf-dialog" id="notifications-dialog">
+   <div class="dialog-head">
+    <h2 id="notifications-dialog-title">
+     Notificaciones
+    </h2>
+    <button aria-label="Cerrar" class="secondary" data-action="close-form" type="button">
+     ×
+    </button>
+   </div>
+   <div id="notifications-list">
+   </div>
+   <button class="secondary" data-action="close-form" type="button">
+    Cerrar
+   </button>
+  </dialog>
+ </body>
+</html>
