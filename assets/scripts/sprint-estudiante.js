@@ -320,4 +320,3 @@ window.sprintEstudiante = (() => {
       //asdasfdasfsda/
        //asdasfdasfsda/
         //asdasfdasfsda/
-         //asdasfdasfsda/
