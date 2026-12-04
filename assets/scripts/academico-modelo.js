@@ -9,5 +9,16 @@ window.academicoModelo = (() => {
     function cruceCurso(curso, cursos) {
         return cursos.find(c => c.id!==curso.id && c.dias.some(d=>curso.dias.includes(d)) && curso.inicio<c.fin && curso.fin>c.inicio);
     }
-    return {fecha,sumar,hoy,lunes,minutos,solapa,cruceCurso};
+    function eventos(datos, inicio) {
+        const dias = Array.from({length:7},(_,i)=>sumar(inicio,i));
+        return [
+            ...datos.cursos.flatMap(c=>dias.filter(d=>c.dias.includes((new Date(d+'T12:00:00').getDay()+6)%7)).map(d=>({id:c.id,fecha:d,hora:c.inicio,duracion:minutos(c.fin)-minutos(c.inicio),titulo:c.nombre,tipo:'Clase'}))),
+            ...datos.tareas.filter(t=>!t.completada).map(t=>({...t,duracion:30})),
+            ...datos.sesiones.map(s=>({...s,titulo:s.actividad,tipo:'Estudio'}))
+        ].filter(e=>e.fecha>=inicio&&e.fecha<=sumar(inicio,6)).sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora));
+    }
+    function cruceSesion(s, datos) {
+        return eventos(datos,lunes(s.fecha)).find(e=>e.id!==s.id && e.fecha===s.fecha && solapa(s,e));
+    }
+    return {fecha,sumar,hoy,lunes,minutos,solapa,cruceCurso,eventos,cruceSesion};
 })();
