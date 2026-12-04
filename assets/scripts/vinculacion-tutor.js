@@ -148,8 +148,10 @@
         const datos = {};
         const actividades = window.studyFlowActividades();
         if (autorizados.includes("cursos")) {
-            datos.cursos = Array.from(document.querySelectorAll(".sf-cursos-grid .sf-curso"), curso =>
-                curso.querySelector("h2").textContent + " · " + curso.querySelector("p").textContent);
+            datos.cursos = window.studyFlowCursos
+                ? window.studyFlowCursos().map(curso => curso.nombre + " · " + curso.inicio + "–" + curso.fin)
+                : Array.from(document.querySelectorAll(".sf-cursos-grid .sf-curso"), curso =>
+                    curso.querySelector("h2").textContent + " · " + curso.querySelector("p").textContent);
         }
         if (autorizados.includes("actividades")) {
             datos.actividades = actividades.map(actividad =>
