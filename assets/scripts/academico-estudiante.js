@@ -77,4 +77,68 @@
     let propuesta=[];
     function sugerir(){const plan=structuredClone(actuales()),cambios=[];const sesiones=plan.sesiones.filter(s=>s.fecha>=semana&&s.fecha<=M.sumar(semana,6));for(const s of sesiones){const antes=s.fecha,limite=plan.tareas.find(t=>t.id===s.tareaId)?.fecha||M.sumar(semana,6);const candidatos=Array.from({length:7},(_,i)=>M.sumar(semana,i)).filter(d=>d>=M.hoy()&&d<=limite).sort((a,b)=>M.eventos(plan,semana).filter(e=>e.fecha===a).length-M.eventos(plan,semana).filter(e=>e.fecha===b).length);for(const dia of candidatos){if(dia===antes)break;const cargaActual=M.eventos(plan,semana).filter(e=>e.fecha===s.fecha).length;if(M.eventos(plan,semana).filter(e=>e.fecha===dia).length>=cargaActual-1)continue;const candidato={...s,fecha:dia};if(!M.cruceSesion(candidato,plan)){s.fecha=dia;cambios.push({id:s.id,antes,despues:dia});break;}}}return cambios;}
     function redistribuir(){propuesta=sugerir();return encabezado('Redistribuir la semana','Se mueven sesiones de estudio a días con menos compromisos; las entregas y clases se conservan.')+card(propuesta.length?propuesta.map(p=>{const s=datos.sesiones.find(s=>s.id===p.id);return `<div class="ac-fila"><div><strong>${esc(s.actividad)}</strong><p>${fecha(p.antes)} → ${fecha(p.despues)} · ${s.hora}</p></div></div>`}).join('')+`<div class="ac-acciones">${boton('Confirmar redistribución','aplicar')}${boton('Cancelar','Carga académica','',true)}</div>`:'<p>No se encontraron movimientos sin cruces que reduzcan la carga. Puedes cambiar los horarios desde una sesión.</p>'+boton('Volver a carga académica','Carga académica','',true));}
+    function pintar(){
+        const render={Inicio:inicio,'Mis cursos':cursos,Curso:editarCurso,Tareas:tareas,'Nueva actividad':nueva,Detalle:detalle,Ordenar:ordenar,Calendarios:calendario,Sesión:sesion,'Editar sesión':sesion,'Ver sesión':verSesion,'Carga académica':carga,Redistribuir:redistribuir};
+        let html;
+        if(pantalla==='Subtarea'){const t=tarea();html=t?encabezado('Agregar subtarea',t.titulo)+card(formulario('subtarea',campo('Nombre','nombre','text','','required maxlength="160"')+campo('Fecha de entrega','fecha','date',t.fecha,`required min="${M.hoy()}" max="${t.fecha}"`),'Guardar subtarea','Detalle')):encabezado('Actividad no disponible');}
+        else if(pantalla==='Eliminar curso'||pantalla==='Eliminar sesión')html=encabezado(pantalla,'Confirma antes de continuar')+card('<p>¿Deseas eliminar este registro? Las tareas y sus entregas se conservarán.</p><div class="ac-acciones">'+boton('Confirmar eliminación','eliminar',seleccion)+boton('Cancelar',pantalla==='Eliminar curso'?'Mis cursos':'Calendarios','',true)+'</div>');
+        else html=(render[pantalla]||inicio)();
+        vista.innerHTML=`<p class="ac-aviso" role="status"${mensaje?'':' hidden'}>${esc(mensaje)}</p><p class="ac-error" role="alert" tabindex="-1" hidden></p>`+html;
+    }
+    menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(['Inicio','Mis cursos','Tareas','Calendarios'].includes(b.dataset.vista)){e.stopImmediatePropagation();consulta='';document.querySelector('#buscar').value='';abrir(b.dataset.vista);}else ocultar();},true);
+    document.querySelector('#abrir-notificaciones').addEventListener('click',ocultar);
+    document.addEventListener('studyflow:actividad',e=>abrir('Detalle',e.detail));
+    document.addEventListener('studyflow:ciclo',()=>{if(!activo())guardar(d=>d.cursos.forEach(c=>c.archivado=true),'');if(!vista.hidden)pintar();});
+    document.addEventListener('studyflow:preferencias',e=>{orden=e.detail.orden;if(!vista.hidden)pintar()});
+    document.querySelector('#buscar').addEventListener('input',e=>{consulta=e.target.value;if(pantalla==='Tareas')pintar();});
+    vista.addEventListener('click',e=>{
+        const b=e.target.closest('[data-ac]');if(!b)return;const a=b.dataset.ac,id=b.dataset.id;
+        if(a==='completar'){const t=datos.tareas.find(t=>t.id===id);if(guardar(d=>{const x=d.tareas.find(t=>t.id===id);x.completada=!x.completada;x.diasCompletada=x.completada?[...new Set([...(x.diasCompletada||[]),M.hoy()])]:[];},t.completada?'Actividad marcada pendiente.':t.titulo+' completada y retirada de la lista de prioridades.'))abrir('Tareas','',mensaje);return;}
+        if(a==='concentracion'){ocultar();document.querySelector('#sf-cal-concentracion').click();return;}
+        if(a==='Materiales'){document.querySelector('#sf-detalle-tarea').dataset.actividad=seleccion;ocultar();document.querySelector('[data-sprint=materiales]').click();return;}
+        if(a==='Curso tareas'){consulta=datos.cursos.find(c=>c.id===id).nombre;abrir('Tareas');return;}
+        if(a==='anterior'||a==='siguiente'||a==='hoy'){semana=a==='hoy'?M.lunes(M.hoy()):M.sumar(semana,a==='anterior'?-7:7);pintar();return;}
+        if(a==='eliminar'){if(guardar(d=>{if(pantalla==='Eliminar curso')d.cursos=d.cursos.filter(c=>c.id!==id);else d.sesiones=d.sesiones.filter(s=>s.id!==id);},'Registro eliminado.'))abrir(pantalla==='Eliminar curso'?'Mis cursos':'Calendarios','',mensaje);return;}
+        if(a==='aplicar'){const plan=structuredClone(actuales());for(const p of propuesta){const s=plan.sesiones.find(s=>s.id===p.id);if(!s)return error('La planificación cambió. Revisa las sugerencias.');s.fecha=p.despues;}if(plan.sesiones.some(s=>M.cruceSesion(s,plan)))return error('La propuesta tiene un cruce. Revisa las sesiones.');if(guardar(d=>propuesta.forEach(p=>{d.sesiones.find(s=>s.id===p.id).fecha=p.despues;}),'Carga actualizada. Las sesiones se redistribuyeron sin cambiar tus entregas.'))abrir('Calendarios','',mensaje);return;}
+        if(a==='Nueva actividad'||a==='Curso'||a==='Sesión'){if(!activo())return error('Registra un ciclo activo en Configuración para continuar.');}
+        abrir(a,id||(a==='Detalle'?seleccion:''));
+    });
+    vista.addEventListener('change',e=>{if(!e.target.hasAttribute('data-sub'))return;const id=e.target.dataset.sub;if(guardar(d=>{d.tareas.find(t=>t.id===seleccion).subtareas.find(s=>s.id===id).lista=e.target.checked;},'Avance de subtarea guardado.'))pintar();});
+    vista.addEventListener('submit',e=>{
+        const form=e.target;if(!form.dataset.form)return;e.preventDefault();if(!form.reportValidity())return;
+        const f=new FormData(form),v=Object.fromEntries(f);let destino='Tareas',destinoId='';
+        const tipo=form.dataset.form;
+        if(['curso','tarea','sesion','subtarea'].includes(tipo)&&!activo())return error('Necesitas un ciclo activo.');
+        if(tipo==='curso'){
+            const c={id:seleccion||uid(),nombre:v.nombre.trim(),dias:f.getAll('dias').map(Number),inicio:v.inicio,fin:v.fin};
+            if(!c.nombre||!c.dias.length||c.fin<=c.inicio)return error('Escribe el nombre, elige al menos un día y una hora final posterior al inicio.');
+            if(actuales().cursos.some(x=>x.id!==c.id&&x.nombre.toLowerCase()===c.nombre.toLowerCase()))return error('Ya existe un curso con ese nombre.');
+            const cruce=M.cruceCurso(c,actuales().cursos);if(cruce)return error('Cruce de horario con '+cruce.nombre+' · '+cruce.inicio+'–'+cruce.fin+'. Elige otro horario.');
+            const temporal=structuredClone(actuales());temporal.cursos=[...temporal.cursos.filter(x=>x.id!==c.id),c];
+            if(temporal.sesiones.some(s=>M.cruceSesion(s,temporal)?.id===c.id))return error('El curso se cruza con una sesión de estudio. Cambia ese horario primero.');
+            const anterior=datos.cursos.find(x=>x.id===c.id)?.nombre;
+            if(!guardar(d=>{d.cursos=[...d.cursos.filter(x=>x.id!==c.id),c];if(anterior)d.tareas.forEach(t=>{if(t.curso===anterior)t.curso=c.nombre;});},'Curso guardado sin cruces de horario.'))return;destino='Mis cursos';
+        }else if(tipo==='tarea'){
+            if(!v.titulo.trim()||v.fecha<M.hoy()||!actuales().cursos.some(c=>c.nombre===v.curso))return error('Completa un título, un curso activo y una fecha de hoy o posterior.');
+            if(!guardar(d=>d.tareas.push({...v,titulo:v.titulo.trim(),id:uid(),completada:false,subtareas:[]}),'Actividad guardada y agregada al calendario.'))return;
+        }else if(tipo==='subtarea'){
+            const t=tarea();if(!t||!v.nombre.trim()||v.fecha<M.hoy()||v.fecha>t.fecha)return error('La subtarea debe tener nombre y una fecha entre hoy y la entrega de la tarea.');
+            if(!guardar(d=>d.tareas.find(t=>t.id===seleccion).subtareas.push({id:uid(),nombre:v.nombre.trim(),fecha:v.fecha,lista:false}),'Subtarea registrada.'))return;destino='Detalle';destinoId=seleccion;
+        }else if(tipo==='orden'){
+            try {ajustesEstudiante.guardar('preferencias',{...ajustesEstudiante.leer('preferencias',{duracion:'60'}),orden:v.orden});}
+            catch {return error('No se pudo guardar la preferencia de orden. Intenta nuevamente.');}
+            orden=v.orden;mensaje='Orden de pendientes actualizado.';
+        }
+        else if(tipo==='sesion'){
+            const t=actuales().tareas.find(t=>t.id===v.tareaId),anterior=datos.sesiones.find(s=>s.id===seleccion);
+            if(!t)return error('Selecciona una actividad activa.');
+            const s={id:anterior?.id||uid(),tareaId:t.id,actividad:t.titulo,curso:t.curso,fecha:v.fecha,hora:v.hora,duracion:Number(v.duracion)};
+            if(s.fecha<M.hoy()||s.fecha>t.fecha||s.duracion<15||s.duracion>240||M.minutos(s.hora)+s.duracion>1440)return error('Elige una fecha entre hoy y la entrega y una duración de 15 a 240 minutos, sin pasar medianoche.');
+            const cruce=M.cruceSesion(s,actuales());if(cruce)return error('Conflicto de horario: se superpone con '+cruce.titulo+' · '+fecha(cruce.fecha)+' · '+cruce.hora+'. Elige otro horario.');
+            if(!guardar(d=>{d.sesiones=[...d.sesiones.filter(x=>x.id!==s.id),s];},anterior?'Sesión actualizada. El nuevo horario aparece en la planificación semanal.':'Sesión programada. El repaso ya aparece en tu horario semanal.'))return;
+            semana=M.lunes(s.fecha);destino='Calendarios';
+        }
+        abrir(destino,destinoId,mensaje);
+    });
+    abrir('Inicio');
 })();
