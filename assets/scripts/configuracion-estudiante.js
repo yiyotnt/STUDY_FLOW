@@ -8,7 +8,7 @@
     const abrirConfig = document.querySelector("#abrir-configuracion");
     const volver = () => abrirConfig.click();
     const duracionPorDefecto = "60";
-    const ordenes = { original: "Orden de registro", fecha: "Fecha de entrega", prioridad: "Prioridad" };
+    const ordenes = { original: "Orden de registro", fecha: "Fecha de entrega", prioridad: "Prioridad", importancia: "Importancia (alta a baja)", lejana: "Fecha de entrega (más lejana)" };
     const basePerfil = {
         nombre: sessionStorage.getItem("studyflow:saludo:estudiante") || "Estudiante",
         carrera: "", ciclo: "1", foto: ""
@@ -113,11 +113,12 @@
         const card = tarjeta("Editar perfil académico");
         const actual = perfil();
         const form = document.createElement("form");
-        form.innerHTML = '<label>Nombre <input name="nombre" required maxlength="80"></label><label>Carrera <input name="carrera" required maxlength="80"></label><label>Ciclo actual <input name="ciclo" type="number" min="1" max="12" required></label><label>Foto <input name="foto" type="file" accept="image/png,image/jpeg,image/webp"></label><button>Guardar perfil</button>';
-        const { nombre, carrera, ciclo, foto } = form.elements;
+        form.innerHTML = '<label>Nombre <input name="nombre" required maxlength="80"></label><label>Carrera <input name="carrera" required maxlength="80"></label><label>Ciclo actual <input name="ciclo" type="number" min="1" max="12" required></label><label>Teléfono de contacto <input name="telefono" type="tel" maxlength="20"></label><label>Foto <input name="foto" type="file" accept="image/png,image/jpeg,image/webp"></label><button>Guardar perfil</button>';
+        const { nombre, carrera, ciclo, foto, telefono } = form.elements;
         nombre.value = actual.nombre;
         carrera.value = actual.carrera;
         ciclo.value = actual.ciclo;
+        telefono.value = actual.telefono || "";
         const previa = document.createElement("img");
         previa.className = "sf-perfil-foto";
         previa.alt = "Foto del estudiante";
@@ -126,6 +127,12 @@
         card.append(texto("h2", "Datos académicos"), previa, form);
         form.addEventListener("submit", async evento => {
             evento.preventDefault();
+            if (!form.reportValidity()) return;
+            if (telefono.value.trim() && !/^\+?[\d ()-]{6,20}$/.test(telefono.value.trim())) {
+                aviso.textContent = "Revisa el teléfono: usa números y entre 6 y 20 caracteres. Se permiten espacios, paréntesis, guiones y un + inicial.";
+                telefono.focus();
+                return;
+            }
             if (!nombre.value.trim() || !carrera.value.trim()) {
                 aviso.textContent = "Completa los datos académicos obligatorios.";
                 return;
@@ -149,7 +156,7 @@
                     bitmap.close();
                     imagen = lienzo.toDataURL("image/webp", .85);
                 }
-                if (guardar("perfil-academico", { nombre: nombre.value.trim(), carrera: carrera.value.trim(), ciclo: ciclo.value, foto: imagen })) {
+                if (guardar("perfil-academico", { nombre: nombre.value.trim(), carrera: carrera.value.trim(), ciclo: ciclo.value, telefono: telefono.value.trim(), foto: imagen })) {
                     sessionStorage.setItem("studyflow:saludo:estudiante", nombre.value.trim());
                     editarPerfil();
                     aviso.textContent = "Perfil académico guardado.";
@@ -240,7 +247,7 @@
                 const sesiones = window.studyFlowSesiones();
                 const sugeridos = estado.archivo.length ? [] : Array.from(
                     document.querySelectorAll(".sf-cursos-grid h2"), curso => curso.textContent);
-                const cursos = [...new Set([...sugeridos, ...tareas.map(tarea => tarea.curso)])];
+                const cursos = [...new Set([...(window.studyFlowCursos ? window.studyFlowCursos().map(curso => curso.nombre) : sugeridos), ...tareas.map(tarea => tarea.curso)])];
                 const registro = { nombre: estado.activos, tareas, sesiones, cursos };
                 if (guardar("ciclos", { activos: null, archivo: [...estado.archivo, registro] })) {
                     document.dispatchEvent(new Event("studyflow:ciclo"));
