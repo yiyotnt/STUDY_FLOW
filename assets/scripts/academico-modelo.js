@@ -20,5 +20,16 @@ window.academicoModelo = (() => {
     function cruceSesion(s, datos) {
         return eventos(datos,lunes(s.fecha)).find(e=>e.id!==s.id && e.fecha===s.fecha && solapa(s,e));
     }
-    return {fecha,sumar,hoy,lunes,minutos,solapa,cruceCurso,eventos,cruceSesion};
+    function ordenar(tareas, criterio) {
+        const pesos={Alta:3,Media:2,Baja:1};
+        const fecha=(a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora);
+        return tareas.filter(t=>!t.completada).slice().sort((a,b)=>{
+            if(criterio==='lejana')return fecha(b,a);
+            if(criterio==='fecha')return fecha(a,b);
+            if(criterio==='importancia')return pesos[b.importancia||b.prioridad]-pesos[a.importancia||a.prioridad]||fecha(a,b);
+            if(criterio==='prioridad')return Number(b.fecha<hoy())-Number(a.fecha<hoy())||pesos[b.prioridad]-pesos[a.prioridad]||fecha(a,b);
+            return 0;
+        });
+    }
+    return {fecha,sumar,hoy,lunes,minutos,solapa,cruceCurso,eventos,cruceSesion,ordenar};
 })();
