@@ -1,0 +1,21 @@
+.vista-tutoria { max-width: 1120px; }
+.vista-tutoria h1 { margin: 0; }
+.tutoria-acciones { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .85rem 1rem; }
+.tutoria-tarjeta { margin-block-end: .75rem; }
+.tutoria-fila + .tutoria-fila { border-top: 1px solid #e9e5f3; margin-top: .7rem; padding-top: .7rem; }
+.tutoria-fila h2 { margin: 0; }
+.tutoria-fila summary { cursor: pointer; font-weight: 700; }
+.vista-tutoria .tutoria-secundario { border: 1px solid #e9e5f3; background: white; color: #4c34cf; }
+.vista-tutoria .tutoria-secundario:hover { background: #eee9ff; }
+.vista-tutoria .tutoria-error { color: #9b2d24; }
+.vista-tutoria .tutoria-nota { background: #eee9ff; border-radius: 8px; padding: .85rem 1rem; }
+.vista-tutoria button:focus-visible, .vista-tutoria input:focus-visible,
+.vista-tutoria textarea:focus-visible, .vista-tutoria summary:focus-visible {
+    outline: 2px solid #604df5;
+    outline-offset: 3px;
+}
+.tutoria-tarjeta fieldset { border: 0; padding: 0 0 .75rem; margin: 0 0 .75rem; border-bottom: 1px solid #e9e5f3; }
+.tutoria-tarjeta label, .tutoria-tarjeta legend { font-weight: 650; }
+.tutoria-tarjeta .tutoria-horario { display: flex; align-items: center; gap: .4rem; margin-top: .45rem; font-weight: 400; }
+.tutoria-horario input { accent-color: #604df5; }
+.tutoria-tarjeta textarea { display: block; width: 100%; margin-top: .35rem; padding: .65rem; border: 1px solid #d7cfee; border-radius: 8px; color: inherit; font: inherit; resize: vertical; }
