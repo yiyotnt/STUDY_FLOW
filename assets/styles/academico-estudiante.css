@@ -1,0 +1,55 @@
+/* Composición del estudiante según las referencias Figma: barra, lateral y tarjetas. */
+body[data-perfil="estudiante"] { --ac-morado:#5935d5; --ac-tinta:#282044; --ac-suave:#f3efff; background:#faf9ff; color:var(--ac-tinta); }
+body[data-perfil="estudiante"] [hidden] { display:none!important; }
+body[data-perfil="estudiante"]>.encabezado-panel { position:sticky; top:0; z-index:20; }
+body[data-perfil="estudiante"] .barra { height:72px; border-bottom:1px solid #e9e4f6; padding-inline:28px; }
+body[data-perfil="estudiante"]>.estructura { display:block; }
+body[data-perfil="estudiante"] .encabezado-panel .menu-panel { position:fixed; inset:72px auto 0 0; width:190px; display:flex; flex-direction:column; flex-wrap:nowrap; align-items:stretch; padding:24px 12px; background:#f3effd; border:0; overflow-y:auto; }
+body[data-perfil="estudiante"] .menu-panel button { text-align:left; padding:12px 10px; color:#50476b; font-size:.875rem; }
+body[data-perfil="estudiante"] .menu-panel button[aria-current="page"] { color:#4924bc; background:#e7dfff; font-weight:600; }
+body[data-perfil="estudiante"] .panel-inicio { margin-left:190px; min-height:75vh; padding:32px clamp(20px,4vw,60px); }
+body[data-perfil="estudiante"] .sf-footer { position:relative; z-index:21; background:#f7f4ff; }
+.academico { max-width:1200px; margin:auto; }
+.academico h1 { font-size:clamp(1.65rem,2.8vw,2.25rem); line-height:1.2; margin:8px 0; letter-spacing:-.035em; }
+.academico h1:focus { outline:none; }
+.academico h2 { font-size:1rem; margin:0 0 12px; }
+.academico h3 { font-size:.875rem; margin:0 0 14px; }
+.academico>small { color:#5935d5; font-size:.75rem; }
+.academico .ac-subtitulo { margin-bottom:24px; }
+.ac-card { background:white; border:1px solid #e7e1f1; border-radius:10px; padding:22px; margin:18px 0; }
+.ac-card p { line-height:1.6; }
+.ac-acciones { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:16px 0; }
+.academico button { min-height:40px; background:var(--ac-morado); border:1px solid transparent; color:white; border-radius:6px; padding:9px 14px; font-size:.875rem; }
+.academico button:hover { filter:brightness(.92); }
+.academico button.secundario { background:#f0eaff; color:#4924bc; border-color:#ddd2fb; }
+.academico button:focus-visible,.academico input:focus-visible,.academico select:focus-visible { outline:3px solid #7855e6; outline-offset:3px; }
+.academico .ac-enlace { padding:0; min-height:30px; text-align:left; background:none; color:var(--ac-tinta); font-weight:700; border:0; }
+.ac-fila { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:16px 0; border-bottom:1px solid #eee9f6; }
+.ac-fila:last-child { border-bottom:0; }
+.ac-fila p { font-size:.875rem; }
+.ac-etiqueta { border-radius:20px; background:#eee7ff; color:#4924bc; font-size:.75rem; font-weight:600; padding:5px 9px; }
+.ac-dos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+.ac-cursos { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:18px; }
+.academico form>label,.ac-dos>label { display:flex; flex-direction:column; gap:8px; margin:16px 0; font-size:.875rem; font-weight:600; }
+.academico input:not([type=checkbox]):not([type=radio]),.academico select { width:100%; padding:11px 12px; border:1px solid #d8cfe9; border-radius:6px; font:inherit; color:var(--ac-tinta); background:#fcfbff; min-height:44px; }
+.academico input[type=checkbox],.academico input[type=radio] { accent-color:#5935d5; width:18px; height:18px; }
+.academico fieldset { border:0; padding:0; margin:20px 0; }
+.academico legend { font-weight:600; margin-bottom:12px; }
+.ac-check { display:inline-flex; align-items:center; gap:6px; margin:8px 16px 8px 0; }
+.ac-orden { display:flex; align-items:center; gap:12px; padding:16px 0; border-bottom:1px solid #eee9f6; }
+.ac-orden small { display:block; margin-top:6px; color:#625773; font-weight:400; }
+.ac-aviso,.ac-error { border-radius:6px; padding:14px; margin:16px 0; font-size:.875rem; }
+.ac-aviso { background:#eee7ff; color:#4821b1!important; }
+.ac-error { background:#fff0eb; border:1px solid #cc5940; color:#8c2918!important; }
+.ac-semana { display:grid; grid-template-columns:repeat(7,minmax(115px,1fr)); gap:8px; overflow-x:auto; padding:4px 2px 12px; }
+.ac-dia { min-height:220px; background:#faf8ff; border:1px solid #e7e1f1; border-radius:7px; padding:12px 8px; }
+.ac-dia.ac-hoy { border:2px solid #7051cc; }
+.academico .ac-evento { display:block; width:100%; text-align:left; min-height:45px; margin:8px 0; border-radius:5px; padding:8px; font-size:.75rem; line-height:1.6; overflow-wrap:anywhere; }
+.ac-evento.clase { background:#e4edff; color:#233e71; border:1px solid #afc4e7; }
+.academico .ac-evento.estudio { background:#e9e0ff; color:#45238f; border:1px solid #ad94dc; }
+.academico .ac-evento.entrega { background:#ffebe0; color:#7f331b; border:1px solid #d89c80; }
+.ac-carga { display:grid; grid-template-columns:minmax(160px,1fr) minmax(100px,1fr) 30px; gap:20px; align-items:center; padding:18px 0; border-bottom:1px solid #eee9f6; }
+.ac-carga p { font-size:.875rem; }
+.ac-carga meter { width:100%; height:22px; }
+.ac-carga meter::-webkit-meter-bar { background:#eee7ff; border:1px solid #ac99cb; border-radius:15px; }
+.ac-carga meter::-webkit-meter-optimum-value { background:#6339d5; border-radius:15px; }
