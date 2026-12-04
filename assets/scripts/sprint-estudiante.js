@@ -133,6 +133,65 @@ window.sprintEstudiante = (() => {
         tarjeta.append(barra);
     }
 
+
+    function calendarioSesiones(semana) {
+        const fechasRegistradas = new Set(metasEstudiante.fechas("sesiones", semana));
+        const tarjeta = crear("section", undefined, "sf-progreso-card");
+        tarjeta.append(crear("h2", "Mis días de estudio"));
+
+        const diasActivos = fechasRegistradas.size;
+        tarjeta.append(crear("p", diasActivos === 1
+            ? "1 día con sesiones de estudio esta semana."
+            : diasActivos + " días con sesiones de estudio esta semana."));
+
+        const calendario = crear("div", undefined, "sf-dias-estudio");
+        calendario.setAttribute("aria-label", "Actividad de estudio de lunes a domingo");
+        calendario.style.display = "grid";
+        calendario.style.gridTemplateColumns = "repeat(7, minmax(0, 1fr))";
+        calendario.style.gap = "8px";
+        calendario.style.marginTop = "12px";
+
+        const nombres = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+        const fecha = new Date(semana.inicio + "T12:00:00");
+        const hoy = metasEstudiante.diaLocal(new Date());
+
+        for (let i = 0; i < 7; i++) {
+            const dia = metasEstudiante.diaLocal(fecha);
+            const activo = fechasRegistradas.has(dia);
+            const futuro = dia > hoy;
+            const celda = crear("div", undefined, "sf-dia-estudio");
+            celda.style.textAlign = "center";
+            celda.style.minWidth = "0";
+
+            const etiqueta = crear("span", nombres[i] + " " + fecha.getDate());
+            etiqueta.style.display = "block";
+            etiqueta.style.fontSize = ".8rem";
+            etiqueta.style.marginBottom = "6px";
+
+            const indicador = crear("span", activo ? "✓" : "—");
+            indicador.style.display = "flex";
+            indicador.style.alignItems = "center";
+            indicador.style.justifyContent = "center";
+            indicador.style.minHeight = "38px";
+            indicador.style.borderRadius = "8px";
+            indicador.style.backgroundColor = activo ? "#e5f5e9" : "#f1f3f5";
+            indicador.style.color = activo ? "#176b35" : "#69717c";
+            indicador.style.fontWeight = "700";
+            indicador.setAttribute("role", "img");
+            indicador.setAttribute("aria-label", activo
+                ? "Sesión finalizada el " + dia
+                : futuro ? "Día próximo: " + dia : "Sin sesión finalizada el " + dia);
+            celda.append(etiqueta, indicador);
+            calendario.append(celda);
+            fecha.setDate(fecha.getDate() + 1);
+        }
+
+        tarjeta.append(calendario);
+        tarjeta.append(crear("p", "Se marca un día cuando finalizas al menos una sesión de concentración. Programar una sesión no cuenta como completarla."));
+        cuerpo.append(tarjeta);
+    }
+
+
     function progreso() {
         for (const opcion of menu.querySelectorAll("button[aria-current]")) opcion.removeAttribute("aria-current");
         menu.querySelector('[data-sprint="progreso"]').setAttribute("aria-current", "page");
@@ -143,6 +202,7 @@ window.sprintEstudiante = (() => {
             tarjetaProgreso("Semana del " + etiquetaSemana(semana),
                 metasEstudiante.fechas("actividades", semana).length + " actividades completadas · "
                 + metasEstudiante.fechas("sesiones", semana).length + " sesiones de concentración finalizadas");
+            calendarioSesiones(semana);
             const meta = guardadas[semana.inicio];
             if (meta) {
                 const resultado = metasEstudiante.resumen(meta);

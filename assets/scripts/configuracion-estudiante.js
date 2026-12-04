@@ -202,19 +202,74 @@
         });
     }
 
+
     function archivo() {
         const card = tarjeta("Archivo académico");
         const { archivo: historial } = ciclos();
-        if (!historial.length) card.append(texto("p", "Todavía no hay ciclos archivados."));
+
+        if (!historial.length) {
+            card.append(texto("p", "Todavía no hay ciclos archivados."));
+            return;
+        }
+
         for (const registro of historial) {
             const detalle = document.createElement("details");
-            detalle.append(texto("summary", registro.nombre + " · Solo lectura"), texto("p", "Cursos: " + (registro.cursos.join(", ") || "Sin cursos")));
-            for (const tarea of registro.tareas) {
-                detalle.append(texto("p", [tarea.tipo || "Tarea", tarea.titulo, tarea.curso, tarea.completada ? "Completada" : "Pendiente"].join(" · ")));
+            detalle.append(
+                texto("summary", registro.nombre + " · Solo lectura")
+            );
+
+            const cursos = Array.isArray(registro.cursos) ? registro.cursos : [];
+            const tareas = Array.isArray(registro.tareas) ? registro.tareas : [];
+            const sesiones = Array.isArray(registro.sesiones) ? registro.sesiones : [];
+
+            // Cursos archivados
+            detalle.append(
+                texto("h3", "Cursos archivados"),
+                texto("p", cursos.join(", ") || "Sin cursos")
+            );
+
+            // Actividades archivadas
+            detalle.append(texto("h3", "Actividades archivadas"));
+
+            if (!tareas.length) {
+                detalle.append(
+                    texto("p", "No se registraron actividades en este ciclo.")
+                );
             }
+
+            for (const tarea of tareas) {
+                detalle.append(texto("p", [
+                    tarea.tipo || "Tarea",
+                    tarea.titulo || "Sin título",
+                    tarea.curso || "Sin curso",
+                    tarea.completada ? "Completada" : "Pendiente"
+                ].join(" · ")));
+            }
+
+            // Sesiones de estudio archivadas
+            detalle.append(texto("h3", "Sesiones de estudio archivadas"));
+
+            if (!sesiones.length) {
+                detalle.append(
+                    texto("p", "No se registraron sesiones en este ciclo.")
+                );
+            }
+
+            for (const sesion of sesiones) {
+                detalle.append(texto("p", [
+                    sesion.actividad || "Sesión de estudio",
+                    sesion.fecha || "Sin fecha",
+                    sesion.hora || "Sin hora",
+                    Number.isFinite(Number(sesion.duracion))
+                        ? sesion.duracion + " min"
+                        : "Duración no registrada"
+                ].join(" · ")));
+            }
+
             card.append(detalle);
         }
     }
+
 
     function cicloAcademico() {
         const actual = ciclos();
