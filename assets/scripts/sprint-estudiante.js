@@ -809,8 +809,56 @@
         }, () => menu.querySelector(`[data-vista="Mis cursos"]`).click());
     }
 
+    const formularioCurso = document.querySelector("#form-registrar-curso");
+    const estadoCurso = crear("p");
+    estadoCurso.setAttribute("role", "status");
+    formularioCurso.append(estadoCurso);
+
+    formularioCurso.addEventListener("submit", evento => {
+        evento.preventDefault();
+        const nombre = formularioCurso.querySelector("#nombre-curso").value.trim();
+        const dias = Array.from(formularioCurso.querySelectorAll("input[type=checkbox]:checked"), campo => campo.value);
+        const inicio = formularioCurso.querySelector("#hora-inicio").value;
+        const fin = formularioCurso.querySelector("#hora-fin").value;
+        if (!nombre || !dias.length || !inicio || !fin || inicio >= fin) {
+            estadoCurso.textContent = "Escribe el nombre, selecciona un día y revisa el horario.";
+            return;
+        }
+        const registrados = leer("cursos-registrados", []);
+        const nombres = Array.from(document.querySelectorAll(".sf-cursos-grid article:not([data-curso-adicional]) h2"), titulo => titulo.textContent);
+        if ([...nombres, ...registrados.map(curso => curso.nombre)]
+            .some(existente => existente.localeCompare(nombre, "es", { sensitivity: "base" }) === 0)) {
+            estadoCurso.textContent = "Ya tienes un curso con ese nombre.";
+            return;
+        }
+        if (!guardar("cursos-registrados", [...registrados, { nombre, dias, inicio, fin }])) {
+            estadoCurso.textContent = "No se pudo guardar el curso. Tus datos siguen en el formulario.";
+            return;
+        }
+        formularioCurso.reset();
+        estadoCurso.textContent = "";
+        menu.querySelector('[data-vista="Mis cursos"]').click();
+    });
+
     function prepararCursos() {
         const lista = document.querySelector(".sf-cursos-grid");
+        for (const tarjeta of lista.querySelectorAll("[data-curso-registrado]")) tarjeta.remove();
+        const selectorCursos = document.querySelector("#sf-tarea-curso");
+        for (const curso of leer("cursos-registrados", [])) {
+            for (const tarjeta of lista.querySelectorAll("[data-curso-adicional]")) {
+                if (tarjeta.querySelector("h2").textContent === curso.nombre) tarjeta.remove();
+            }
+            const tarjeta = crear("article", undefined, "sf-curso");
+            tarjeta.dataset.cursoRegistrado = "";
+            tarjeta.append(crear("h2", curso.nombre),
+                crear("p", curso.dias.join(" y ") + " · " + curso.inicio + "–" + curso.fin),
+                crear("p"), crear("button", "Ver tareas"));
+            tarjeta.querySelector("button").type = "button";
+            lista.append(tarjeta);
+            if (![...selectorCursos.options].some(opcion => opcion.value === curso.nombre)) {
+                selectorCursos.add(new Option(curso.nombre, curso.nombre));
+            }
+        }
         const cursos = [...new Set(actividades().map(actividad => actividad.curso))];
         const registrados = new Set([...lista.querySelectorAll("article h2")].map(h2 => h2.textContent));
         for (const curso of cursos.filter(nombre => !registrados.has(nombre))) {
@@ -853,4 +901,5 @@
     }, true);
     document.addEventListener("studyflow:actividad", () => { vista.hidden = true; });
     document.querySelector('.menu-panel [data-vista="Mis cursos"]').addEventListener("click", prepararCursos);
+    prepararCursos();
 })();
