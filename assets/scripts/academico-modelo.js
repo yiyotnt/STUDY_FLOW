@@ -5,5 +5,9 @@ window.academicoModelo = (() => {
     const hoy = () => fecha(new Date());
     const lunes = dia => { const d = new Date(dia+'T12:00:00'); return sumar(dia,-((d.getDay()+6)%7)); };
     const minutos = h => Number(h.slice(0,2))*60+Number(h.slice(3));
-    return {fecha,sumar,hoy,lunes,minutos};
+    const solapa = (a,b) => minutos(a.hora)<minutos(b.hora)+Number(b.duracion) && minutos(a.hora)+Number(a.duracion)>minutos(b.hora);
+    function cruceCurso(curso, cursos) {
+        return cursos.find(c => c.id!==curso.id && c.dias.some(d=>curso.dias.includes(d)) && curso.inicio<c.fin && curso.fin>c.inicio);
+    }
+    return {fecha,sumar,hoy,lunes,minutos,solapa,cruceCurso};
 })();
